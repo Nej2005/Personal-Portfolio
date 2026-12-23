@@ -49,10 +49,11 @@ Before running the project locally, ensure you have the following installed on y
    Create a `.env` file in the root directory and specify your configuration:
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_TEXT_MODEL=gemini-3.6-flash
+   GEMINI_TEXT_MODEL=gemini-flash-lite-latest
    GEMINI_TTS_MODEL=gemini-3.6-flash
    GEMINI_TTS_VOICE=Kore
    ```
+   The chat endpoint automatically fails over across healthy Gemini models (with dynamic `ListModels` discovery and cooldowns) and falls back to portfolio-grounded answers if all live models are temporarily unavailable.
 
 ---
 

@@ -1,6 +1,12 @@
-import { projectListMarkdown } from '../data/projectSummary';
+import { buildNavLinks, getGroundedFallbackResponse } from '../data/fallbackResponses';
 
-export async function sendChatMessage(messages, activeQuestion) {
+const CHAT_REQUEST_TIMEOUT_MS = 28000;
+const RETRY_DELAY_MS = 500;
+
+async function postChatRequest(messages, activeQuestion) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), CHAT_REQUEST_TIMEOUT_MS);
+
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
@@ -9,53 +15,50 @@ export async function sendChatMessage(messages, activeQuestion) {
       },
       body: JSON.stringify({
         messages,
-        message: activeQuestion
+        message: activeQuestion,
       }),
+      signal: controller.signal,
     });
 
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || `Server responded with status ${res.status}`);
+      const err = new Error(errData.error || `Server responded with status ${res.status}`);
+      err.status = res.status;
+      throw err;
     }
 
     return await res.json();
-  } catch (error) {
-    console.error('aiService sendChatMessage error:', error);
-    return {
-      reply: getOfflineFallbackResponse(activeQuestion),
-      model: 'local-fallback',
-      navLinks: [
-        { label: 'View Projects', target: '#projects' },
-        { label: 'View Skills', target: '#skills' }
-      ]
-    };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
-function getOfflineFallbackResponse(prompt) {
-  const p = (prompt || '').toLowerCase();
-  if (p.includes('who are you') || p.includes('your name') || p.includes('nini')) {
-    return "Hi! I'm **Nini**, Jenny's AI portfolio assistant. I can help you learn all about her projects, backend development skills, academic achievements, and certifications.";
+export async function sendChatMessage(messages, activeQuestion) {
+  let lastError;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await postChatRequest(messages, activeQuestion);
+    } catch (error) {
+      lastError = error;
+      const isTransient = !error.status || error.status >= 500;
+      if (attempt === 0 && isTransient) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+        continue;
+      }
+      break;
+    }
   }
-  if (p.includes('experience') || p.includes('careercat') || p.includes('job') || p.includes('company') || p.includes('role')) {
-    return "Jenny is currently working as a **Junior Software Developer (Contract)** at **CareerCat** (September 2026 – Present).\n\nCareerCat is an automated job-application platform that helps candidates discover opportunities and automatically completes live employer application forms in real browsers. Jenny focuses on:\n- Developing browser helper extensions and userscripts for live employer form autofilling\n- Building and maintaining automation workflows in NocoBase\n- Writing Node.js tools and scripts\n- Managing and querying data in PostgreSQL\n- Conducting live in-browser testing and dynamic selector configurations.";
-  }
-  if (p.includes('project') || p.includes('built') || p.includes('work') || p.includes('system')) {
-    return `Jenny has built these projects:\n\n${projectListMarkdown()}`;
-  }
-  if (p.includes('technology') || p.includes('skill') || p.includes('language') || p.includes('tool')) {
-    return "Jenny specializes in backend development and full-stack technologies:\n\n- **Programming Languages**: JavaScript, PHP, Java, SQL, Python, C#\n- **Developer Tools**: VS Code, Git & GitHub, MySQL, Figma, Postman, Docker\n\nShe focuses on writing clean, maintainable code and solving real-world challenges.";
-  }
-  if (p.includes('github') || p.includes('git') || p.includes('repo') || p.includes('account')) {
-    return "Jenny maintains two active GitHub profiles:\n\n1. **Personal GitHub** (@Nej2005): Personal builds, AI assistant applications, and capstone systems.\n2. **School / Academic GitHub** (@jennyH25): University coursework and academic team repositories.\n\nYou can explore both from the Hero section or Contact section below!";
-  }
-  if (p.includes('certification') || p.includes('certificate')) {
-    return "Jenny holds verified credentials and workshop completions including:\n\n- **Alibaba Cloud Academy: Vibe Coding Pro (AI-Driven Coding)** (2025–2028)\n- **SHE++ Masterclass on Alibaba Cloud System** (PhilDev & Alibaba Cloud, 2025)\n- **iSITE: The Future of the Digital Era** (2025)\n- **SHE++ Workshop Series: Leadership, Design Thinking & Strategic Foresight** (PhilDev & Wells Fargo, 2025)\n- **Packetworx & KadaKareer: IoT & LoRaWAN Workshop Series (Sessions 1–3)** (2026)";
-  }
-  if (p.includes('hire') || p.includes('why') || p.includes('contact')) {
-    return "Jenny is a dedicated 4th-year BSIT student at Pamantasan ng Lungsod ng Pasig (President's Lister) working toward becoming a backend developer. She has hands-on experience across databases, APIs, and modern frontends.\n\nYou can reach her via email at **jennypatanag@gmail.com** or phone at **+63 9175045559** / **+63 9603829786**.";
-  }
-  return "Hi! I'm Nini, Jenny's AI assistant. She is a 4th-year BSIT student at Pamantasan ng Lungsod ng Pasig passionate about backend systems and building functional software. Feel free to ask about her projects, technical stack, or certifications!";
+
+  console.error('aiService sendChatMessage error:', lastError);
+  const reply = getGroundedFallbackResponse(activeQuestion);
+  const navLinks = buildNavLinks(reply);
+  return {
+    reply,
+    model: 'nini-fallback',
+    fallback: true,
+    navLinks: navLinks.length > 0 ? navLinks : undefined,
+  };
 }
 
 let currentUtterance = null;

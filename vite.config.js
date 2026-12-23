@@ -1,11 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { GoogleGenAI } from '@google/genai';
-import { portfolioContextPrompt } from './src/data/portfolioContext.js';
-import { portfolioData } from './src/data/portfolioData.js';
-import { joinNames, projectListMarkdown, projectNames, projectNavLinks } from './src/data/projectSummary.js';
+import { generateChatResponse } from './lib/chatEngine.js';
 
-// Custom Vite plugin for secure local server-side API handling
+// Custom Vite plugin for local server-side API parity with Vercel functions
 function serverlessApiPlugin(env) {
   return {
     name: 'serverless-api-plugin',
@@ -16,121 +13,34 @@ function serverlessApiPlugin(env) {
           let body = '';
           req.on('data', chunk => { body += chunk; });
           req.on('end', async () => {
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Cache-Control', 'no-store');
+
+            let parsed = {};
             try {
-              const { messages, message } = JSON.parse(body || '{}');
-              const userPrompt = message || (messages && messages[messages.length - 1]?.content) || '';
-              
-              const apiKey = process.env.GEMINI_API_KEY || env.GEMINI_API_KEY;
-              const textModel = process.env.GEMINI_TEXT_MODEL || env.GEMINI_TEXT_MODEL || 'gemini-3.6-flash';
+              parsed = JSON.parse(body || '{}');
+            } catch {
+              res.statusCode = 400;
+              res.end(JSON.stringify({ error: 'Invalid JSON request body' }));
+              return;
+            }
 
-              if (!apiKey) {
-                // Return helpful grounded response if API key is not configured
-                res.setHeader('Content-Type', 'application/json');
-                res.end(JSON.stringify({
-                  reply: `Hi! I'm Nini, ${portfolioData.personal.name}'s AI Assistant.\n\nI can tell you all about Jenny's projects like ${joinNames(projectNames().filter(n => !/portfolio/i.test(n)).slice(0, 3).map(n => `**${n}**`))}, technical skills in React, JavaScript, PHP, MySQL, or certifications from Alibaba Cloud & Packetworx!`,
-                  model: 'nini-local',
-                  navLinks: [
-                    { label: 'View Projects', target: '#projects' },
-                    { label: 'View Skills', target: '#skills' }
-                  ]
-                }));
-                return;
-              }
-
-              const ai = new GoogleGenAI({ apiKey });
-              
-              // Build conversation history format
-              const contents = [];
-              if (messages && messages.length > 0) {
-                for (const m of messages) {
-                  contents.push({
-                    role: m.role === 'user' ? 'user' : 'model',
-                    parts: [{ text: m.content }]
-                  });
-                }
-              } else {
-                contents.push({
-                  role: 'user',
-                  parts: [{ text: userPrompt }]
-                });
-              }
-
-              let response;
-              let activeModelUsed = textModel;
-
-              try {
-                response = await ai.models.generateContent({
-                  model: textModel,
-                  contents: contents,
-                  config: {
-                    systemInstruction: portfolioContextPrompt,
-                    temperature: 0.7,
-                  }
-                });
-              } catch (primaryErr) {
-                // Try fallback models gracefully
-                const candidateModels = ['gemini-3.6-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-                for (const cand of candidateModels) {
-                  if (cand === textModel) continue;
-                  try {
-                    response = await ai.models.generateContent({
-                      model: cand,
-                      contents: contents,
-                      config: {
-                        systemInstruction: portfolioContextPrompt,
-                        temperature: 0.7,
-                      }
-                    });
-                    activeModelUsed = cand;
-                    break;
-                  } catch (candErr) {
-                    // continue to next candidate
-                  }
-                }
-              }
-
-              let replyText = response?.text;
-
-              // If API generation failed or returned empty, provide grounded offline fallback response
-              if (!replyText) {
-                const p = (userPrompt || '').toLowerCase();
-                if (p.includes('project') || p.includes('built') || p.includes('system')) {
-                  replyText = `Jenny has built these projects:\n\n${projectListMarkdown()}`;
-                } else if (p.includes('github') || p.includes('git') || p.includes('repo')) {
-                  replyText = "Jenny maintains two active GitHub profiles:\n\n- **Personal GitHub** (@Nej2005): Personal builds & capstone systems.\n- **School / Academic GitHub** (@jennyH25): Coursework and university projects.\n\nYou can access both from the Hero section or Contact links below!";
-                } else if (p.includes('contact') || p.includes('phone') || p.includes('email') || p.includes('hire')) {
-                  replyText = `You can reach Jenny directly via:\n\n- **Email**: ${portfolioData.personal.email}\n- **Phone (Primary)**: ${portfolioData.personal.phone}\n- **Phone (Secondary)**: ${portfolioData.personal.secondaryPhone || 'Available upon request'}\n- **Location**: ${portfolioData.personal.location}`;
-                } else if (p.includes('certification') || p.includes('certificate')) {
-                  replyText = "Jenny holds credentials from:\n\n- **Alibaba Cloud Academy**: Vibe Coding Pro (AI-Driven Coding)\n- **PhilDev & Alibaba Cloud**: SHE++ Masterclass\n- **Packetworx & KadaKareer**: IoT & LoRaWAN Workshop Series\n- **iSITE**: The Future of the Digital Era";
-                } else {
-                  replyText = `Hi! I'm Nini, ${portfolioData.personal.name}'s AI Assistant. Jenny is a 4th-year BSIT student at Pamantasan ng Lungsod ng Pasig. Feel free to ask about her projects, tech stack (React, PHP, MySQL, JavaScript), certifications, or contact info!`;
-                }
-                activeModelUsed = 'nini-grounded';
-              }
-
-              // Detect project navigation triggers
-              const navLinks = projectNavLinks(replyText);
-              const lower = replyText.toLowerCase();
-              if (lower.includes('certification') || lower.includes('alibaba') || lower.includes('packetworx')) {
-                navLinks.push({ label: 'View Certifications', target: '#certifications' });
-              }
-              if (lower.includes('careercat') || lower.includes('experience') || lower.includes('junior software developer')) {
-                navLinks.push({ label: 'View Experience', target: '#experience' });
-              }
-
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({
-                reply: replyText,
-                model: activeModelUsed,
-                navLinks: navLinks.length > 0 ? navLinks : undefined
-              }));
+            try {
+              const result = await generateChatResponse({
+                messages: parsed.messages,
+                message: parsed.message,
+                apiKey: process.env.GEMINI_API_KEY || env.GEMINI_API_KEY,
+                configuredModel: process.env.GEMINI_TEXT_MODEL || env.GEMINI_TEXT_MODEL,
+              });
+              res.end(JSON.stringify(result));
             } catch (err) {
-              // Return safe response without crash
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({
-                reply: `Hi! I'm Nini, ${portfolioData.personal.name}'s AI assistant. Ask me anything about Jenny's software projects, technical skills, or certifications!`,
-                model: 'nini-fallback'
-              }));
+              console.error('Local /api/chat Error:', err);
+              const fallback = await generateChatResponse({
+                messages: parsed.messages,
+                message: parsed.message,
+                apiKey: '',
+              });
+              res.end(JSON.stringify(fallback));
             }
           });
           return;
