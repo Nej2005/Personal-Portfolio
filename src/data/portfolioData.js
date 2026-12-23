@@ -172,24 +172,52 @@ export const portfolioData = {
 
   experience: [
     {
-      id: "careercat-junior-developer",
-      role: "Junior Software Developer",
+      id: "careercat-developer",
+      role: "Team Lead Developer",
+      previousRole: "Junior Software Developer",
+      promotedDate: "December 1, 2026",
       company: "CareerCat",
       companyInitials: "CC",
       initials: "CC",
       employmentType: "Contract",
       period: "September 2026 – Present",
       location: "Remote",
-      summary: "Developing browser helper scripts and userscripts to automate live employer application form filling, workflow pipelines, and database management.",
+      summary: "Promoted to Team Lead Developer on December 1, 2026 to lead the development team—coordinating tasks, guiding technical execution, and overseeing browser automation, workflow pipelines, and database operations.",
       highlights: [
-        "Browser helper userscripts & live employer form autofill",
-        "Automation workflows in NocoBase & low-code systems",
-        "Node.js automation scripts and data tools",
-        "PostgreSQL querying, cleaning, and data maintenance",
-        "Dynamic site selector rules & database configurations",
-        "In-browser real-user testing & diagnostics"
+        "Leading and coordinating development team tasks and deliverables",
+        "Guiding technical implementation and reviewing automation scripts",
+        "Overseeing browser autofill pipelines, NocoBase workflows, and selector rules",
+        "Supporting team debugging, live testing, and PostgreSQL data operations"
+      ],
+      roles: [
+        {
+          title: "Team Lead Developer",
+          period: "December 1, 2026 – Present",
+          badge: "Promoted",
+          summary: "Promoted to Team Lead Developer on December 1, 2026 to lead the development team—coordinating tasks, guiding technical execution, and overseeing browser automation, workflow pipelines, and database operations.",
+          highlights: [
+            "Leading and coordinating development team tasks and deliverables",
+            "Guiding technical implementation and reviewing automation scripts",
+            "Overseeing browser autofill pipelines, NocoBase workflows, and selector rules",
+            "Supporting team debugging, live testing, and PostgreSQL data operations"
+          ]
+        },
+        {
+          title: "Junior Software Developer",
+          period: "September 2026 – November 2026",
+          summary: "Developed browser helper scripts and userscripts to automate live employer application form filling, workflow pipelines, and database management.",
+          highlights: [
+            "Browser helper userscripts & live employer form autofill",
+            "Automation workflows in NocoBase & low-code systems",
+            "Node.js automation scripts and data tools",
+            "PostgreSQL querying, cleaning, and data maintenance",
+            "Dynamic site selector rules & database configurations",
+            "In-browser real-user testing & diagnostics"
+          ]
+        }
       ],
       technologies: [
+        "Team Leadership",
         "Node.js",
         "Userscripts",
         "Browser Automation",

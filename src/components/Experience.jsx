@@ -1,4 +1,5 @@
 import React from 'react';
+import { TrendingUp } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import ScrollReveal from './ScrollReveal';
 
@@ -38,10 +39,18 @@ export default function Experience() {
                       {exp.companyInitials || exp.initials || "CC"}
                     </div>
 
-                    <div>
-                      <h3 className="text-base sm:text-lg font-bold text-[#111111] dark:text-white tracking-tight leading-tight group-hover:text-black dark:group-hover:text-white transition-colors">
-                        {exp.role}
-                      </h3>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base sm:text-lg font-bold text-[#111111] dark:text-white tracking-tight leading-tight group-hover:text-black dark:group-hover:text-white transition-colors">
+                          {exp.role}
+                        </h3>
+                        {exp.promotedDate && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-2xs whitespace-nowrap">
+                            <TrendingUp className="w-3 h-3" />
+                            <span>Promoted {exp.promotedDate}</span>
+                          </span>
+                        )}
+                      </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#666666] dark:text-[#A0A0A0] mt-1">
                         <span className="font-semibold text-[#111111] dark:text-[#EDEDED]">
@@ -62,22 +71,122 @@ export default function Experience() {
                   </div>
                 </div>
 
-                {/* Concise Summary */}
-                <p className="text-xs sm:text-sm text-[#555555] dark:text-[#A8A8A8] mt-3.5 leading-relaxed">
-                  {exp.summary}
-                </p>
+                {/* Role Progression Timeline (when promoted / multiple roles) or Single Role View */}
+                {Array.isArray(exp.roles) && exp.roles.length > 0 ? (
+                  <div className="mt-4 pt-4 border-t border-[#EFEFEA] dark:border-[#222222]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#888888] dark:text-[#777777] mb-3">
+                      Role Progression
+                    </div>
+                    <div className="relative space-y-5">
+                      {exp.roles.map((roleItem, rIdx) => {
+                        const isCurrent = rIdx === 0;
+                        const isLast = rIdx === exp.roles.length - 1;
+                        return (
+                          <div key={rIdx} className="relative pl-6 sm:pl-7">
+                            {/* Connecting timeline rail */}
+                            {!isLast && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-[5px] sm:left-[6px] top-4 -bottom-5 w-px bg-[#DFDFD8] dark:bg-[#2F2F2F]"
+                              />
+                            )}
+                            {/* Timeline node */}
+                            <span
+                              aria-hidden="true"
+                              className={`absolute left-0 sm:left-[1px] top-1.5 w-3 h-3 rounded-full transition-transform duration-300 ${
+                                isCurrent
+                                  ? 'bg-[#111111] dark:bg-white ring-4 ring-[#111111]/10 dark:ring-white/10'
+                                  : 'bg-white dark:bg-[#141414] border-2 border-[#BDBDB5] dark:border-[#4A4A4A]'
+                              }`}
+                            />
 
-                {/* Concise Key Focus Points */}
-                <div className="mt-4 pt-4 border-t border-[#EFEFEA] dark:border-[#222222]">
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[13px] text-[#333333] dark:text-[#D5D5D5]">
-                    {(exp.highlights || []).map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#111111] dark:bg-white shrink-0 group-hover:scale-125 transition-transform duration-300" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4
+                                  className={`text-sm sm:text-[15px] font-bold tracking-tight ${
+                                    isCurrent
+                                      ? 'text-[#111111] dark:text-white'
+                                      : 'text-[#444444] dark:text-[#C8C8C8]'
+                                  }`}
+                                >
+                                  {roleItem.title}
+                                </h4>
+                                {roleItem.badge && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border border-[#111111]/20 dark:border-white/25 bg-[#F7F7F3] dark:bg-[#1E1E1E] text-[#111111] dark:text-[#EDEDED]">
+                                    {roleItem.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <span
+                                className={`self-start sm:self-center text-[11px] font-mono px-2.5 py-0.5 rounded-full border ${
+                                  isCurrent
+                                    ? 'text-[#222222] dark:text-[#EDEDED] bg-[#F7F7F3] dark:bg-[#1C1C1C] border-[#DCDCD5] dark:border-[#333333]'
+                                    : 'text-[#666666] dark:text-[#999999] bg-transparent border-[#E8E8E2] dark:border-[#292929]'
+                                }`}
+                              >
+                                {roleItem.period}
+                              </span>
+                            </div>
+
+                            {roleItem.summary && (
+                              <p
+                                className={`text-xs sm:text-sm mt-2 leading-relaxed ${
+                                  isCurrent
+                                    ? 'text-[#555555] dark:text-[#B0B0B0]'
+                                    : 'text-[#666666] dark:text-[#9A9A9A]'
+                                }`}
+                              >
+                                {roleItem.summary}
+                              </p>
+                            )}
+
+                            {Array.isArray(roleItem.highlights) && roleItem.highlights.length > 0 && (
+                              <ul
+                                className={`mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[13px] ${
+                                  isCurrent
+                                    ? 'text-[#333333] dark:text-[#D5D5D5]'
+                                    : 'text-[#555555] dark:text-[#AEAEAE]'
+                                }`}
+                              >
+                                {roleItem.highlights.map((item, idx) => (
+                                  <li key={idx} className="flex items-start gap-2">
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${
+                                        isCurrent
+                                          ? 'bg-[#111111] dark:bg-white'
+                                          : 'bg-[#999999] dark:bg-[#666666]'
+                                      }`}
+                                    />
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Concise Summary */}
+                    <p className="text-xs sm:text-sm text-[#555555] dark:text-[#A8A8A8] mt-3.5 leading-relaxed">
+                      {exp.summary}
+                    </p>
+
+                    {/* Concise Key Focus Points */}
+                    <div className="mt-4 pt-4 border-t border-[#EFEFEA] dark:border-[#222222]">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[13px] text-[#333333] dark:text-[#D5D5D5]">
+                        {(exp.highlights || []).map((item, idx) => (
+                          <li key={idx} className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#111111] dark:bg-white shrink-0 group-hover:scale-125 transition-transform duration-300" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
 
                 {/* Compact Tech Badges */}
                 <div className="mt-4 pt-3 border-t border-[#EFEFEA] dark:border-[#222222] flex flex-wrap gap-1.5">

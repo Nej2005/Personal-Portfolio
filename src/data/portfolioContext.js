@@ -47,10 +47,11 @@ ${portfolioData.projects.map(p => `Project: ${p.title}
 `).join('\n')}
 
 PROFESSIONAL EXPERIENCE:
-${portfolioData.experience ? portfolioData.experience.map(exp => `Role: ${exp.role} at ${exp.company} (${exp.period}, ${exp.employmentType}, ${exp.location})
+${portfolioData.experience ? portfolioData.experience.map(exp => `Current Role: ${exp.role} at ${exp.company} (${exp.period}, ${exp.employmentType}, ${exp.location})${exp.promotedDate ? `\n  Promotion: Promoted from ${exp.previousRole || 'previous role'} to ${exp.role} on ${exp.promotedDate}` : ''}
   Summary: ${exp.summary}
-  Key Focus Areas:
-  ${exp.highlights.map(h => `  - ${h}`).join('\n')}
+${Array.isArray(exp.roles) && exp.roles.length > 0
+  ? `  Role Progression:\n${exp.roles.map(r => `  - ${r.title} (${r.period})${r.badge ? ` [${r.badge}]` : ''}: ${r.summary}\n${(r.highlights || []).map(h => `    * ${h}`).join('\n')}`).join('\n')}`
+  : `  Key Focus Areas:\n${(exp.highlights || []).map(h => `  - ${h}`).join('\n')}`}
   Technologies: ${exp.technologies.join(', ')}
 `).join('\n') : ''}
 

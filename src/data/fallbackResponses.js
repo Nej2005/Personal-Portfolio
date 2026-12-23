@@ -5,7 +5,7 @@ export function buildNavLinks(replyText) {
   const text = replyText || '';
   const links = [...projectNavLinks(text)];
 
-  if (/careercat|experience|junior software developer/i.test(text)) {
+  if (/careercat|experience|junior software developer|team lead|promot/i.test(text)) {
     links.push({ label: 'View Experience', target: '#experience' });
   }
   if (/certification|certificate|alibaba|packetworx|phildev|isite/i.test(text)) {
@@ -96,8 +96,27 @@ export function getGroundedFallbackResponse(prompt) {
   // Experience / CareerCat
   if (
     latestExp &&
-    /\b(experience|careercat|job|company|internship|employment|work history|current role|her role|working)\b/.test(p)
+    /\b(experience|careercat|job|company|internship|employment|work history|current role|her role|working|promoted|promotion|team lead)\b/.test(p)
   ) {
+    if (Array.isArray(latestExp.roles) && latestExp.roles.length > 0) {
+      const current = latestExp.roles[0];
+      const previous = latestExp.roles.slice(1);
+      const currentHighlights = (current.highlights || []).map((h) => `- ${h}`).join('\n');
+      const previousText = previous
+        .map((r) => `- **${r.title}** (${r.period}) — ${r.summary}`)
+        .join('\n');
+      return [
+        `${personal.name} is currently **${current.title} (${latestExp.employmentType})** at **${latestExp.company}** (${latestExp.period}, ${latestExp.location})${latestExp.promotedDate ? `, promoted on **${latestExp.promotedDate}**` : ''}.`,
+        '',
+        current.summary,
+        '',
+        currentHighlights,
+        ...(previousText ? ['', '**Previous Role at CareerCat**:', previousText] : []),
+        '',
+        `**Technologies**: ${latestExp.technologies.join(', ')}`,
+      ].join('\n');
+    }
+
     const highlights = latestExp.highlights.map((h) => `- ${h}`).join('\n');
     return [
       `${personal.name} is working as a **${latestExp.role} (${latestExp.employmentType})** at **${latestExp.company}** (${latestExp.period}, ${latestExp.location}).`,
