@@ -23,10 +23,20 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment variables
+# Environment variables & secrets
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
+
+# Prevent duplicate root asset folders (served assets live under public/)
+/Certifications/
+/projects_thumbnail/
 
 # Vercel
 .vercel
