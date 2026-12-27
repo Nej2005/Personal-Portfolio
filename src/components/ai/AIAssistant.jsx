@@ -119,7 +119,6 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
       const assistantMessage = {
         role: 'assistant',
         content: response.reply || "I couldn't process that query.",
-        model: response.model,
         navLinks: response.navLinks
       };
 
@@ -296,7 +295,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
             />
           ))}
 
-          {status && <AIStatus status={status} />}
+          {status && status !== 'speaking' && <AIStatus status={status} />}
 
           <div ref={messagesEndRef} />
         </div>

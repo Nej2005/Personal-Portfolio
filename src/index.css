@@ -150,6 +150,10 @@ html.dark .resume-loader {
   from { left: -2.5rem; }
   to { left: 100%; }
 }
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
 
 .loader-fade-in { animation: loader-fade-in 0.25s ease-out both; }
 .loader-rise { animation: loader-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -160,10 +164,14 @@ html.dark .resume-loader {
 .loader-caret { animation: loader-caret 0.9s step-end infinite; }
 .loader-step { animation: loader-step 0.25s ease-out both; }
 .loader-shimmer { animation: loader-shimmer 1.2s ease-in-out infinite; }
+.voice-bar-1 { transform-origin: bottom; animation: voice-bar 0.75s ease-in-out infinite; }
+.voice-bar-2 { transform-origin: bottom; animation: voice-bar 0.75s ease-in-out 0.18s infinite; }
+.voice-bar-3 { transform-origin: bottom; animation: voice-bar 0.75s ease-in-out 0.36s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .loader-rise, .loader-float, .loader-line, .loader-scan,
-  .loader-orbit, .loader-caret, .loader-step, .loader-shimmer {
+  .loader-orbit, .loader-caret, .loader-step, .loader-shimmer,
+  .voice-bar-1, .voice-bar-2, .voice-bar-3 {
     animation: none;
   }
 }

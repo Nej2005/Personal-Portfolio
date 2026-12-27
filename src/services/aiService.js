@@ -38,7 +38,11 @@ export async function sendChatMessage(messages, activeQuestion) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      return await postChatRequest(messages, activeQuestion);
+      const data = await postChatRequest(messages, activeQuestion);
+      return {
+        reply: data.reply,
+        ...(data.navLinks ? { navLinks: data.navLinks } : {}),
+      };
     } catch (error) {
       lastError = error;
       const isTransient = !error.status || error.status >= 500;
@@ -55,9 +59,7 @@ export async function sendChatMessage(messages, activeQuestion) {
   const navLinks = buildNavLinks(reply);
   return {
     reply,
-    model: 'nini-fallback',
-    fallback: true,
-    navLinks: navLinks.length > 0 ? navLinks : undefined,
+    ...(navLinks.length > 0 ? { navLinks } : {}),
   };
 }
 

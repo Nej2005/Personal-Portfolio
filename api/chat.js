@@ -32,10 +32,16 @@ export default async function handler(req, res) {
       configuredModel: process.env.GEMINI_TEXT_MODEL,
     });
 
-    return res.status(200).json(result);
+    return res.status(200).json({
+      reply: result.reply,
+      ...(result.navLinks ? { navLinks: result.navLinks } : {}),
+    });
   } catch (error) {
     console.error('API Chat Unexpected Error:', error);
     const fallback = await generateChatResponse({ messages, message, apiKey: '' });
-    return res.status(200).json(fallback);
+    return res.status(200).json({
+      reply: fallback.reply,
+      ...(fallback.navLinks ? { navLinks: fallback.navLinks } : {}),
+    });
   }
 }

@@ -80,14 +80,9 @@ export default function ChatMessage({
       </div>
 
       <div className="flex-1 max-w-[90%] bg-white dark:bg-[#1C1C1C] border border-[#E8E8E3] dark:border-[#2C2C2C] rounded-2xl rounded-tl-sm p-3.5 text-xs text-[#222222] dark:text-[#EDEDED] shadow-subtle">
-        <div className="text-[10px] font-bold tracking-wider text-[#888888] dark:text-[#777777] uppercase mb-1.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[#111111] dark:text-white font-bold">Nini</span>
-            <span className="text-[9px] px-1 py-0.2 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 rounded font-mono">AI</span>
-          </div>
-          {message.model && (
-            <span className="font-mono font-normal text-[9px] text-[#AAAAAA] dark:text-[#666666]">{message.model}</span>
-          )}
+        <div className="text-[10px] font-bold tracking-wider text-[#888888] dark:text-[#777777] uppercase mb-1.5 flex items-center gap-1.5">
+          <span className="text-[#111111] dark:text-white font-bold">Nini</span>
+          <span className="text-[9px] px-1 py-0.2 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 rounded font-mono">AI</span>
         </div>
 
         <div className="text-xs leading-relaxed text-[#222222] dark:text-[#EDEDED]">
@@ -109,12 +104,26 @@ export default function ChatMessage({
           </div>
         )}
 
-        <div className="mt-2.5 pt-2 border-t border-[#F0F0EB] dark:border-[#282828] flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="mt-2.5 pt-2 border-t border-[#F0F0EB] dark:border-[#282828] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <VoiceButton
               isSpeaking={isSpeaking}
               onToggle={() => onSpeak(message.content)}
             />
+            {isSpeaking && (
+              <span
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#555555] dark:text-[#A8A8A8] animate-fadeIn"
+                role="status"
+                aria-live="polite"
+              >
+                <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
+                  <span className="w-[2px] h-full rounded-full bg-[#111111] dark:bg-white voice-bar-1" />
+                  <span className="w-[2px] h-full rounded-full bg-[#111111] dark:bg-white voice-bar-2" />
+                  <span className="w-[2px] h-full rounded-full bg-[#111111] dark:bg-white voice-bar-3" />
+                </span>
+                <span>Playing...</span>
+              </span>
+            )}
           </div>
 
           <button

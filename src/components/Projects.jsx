@@ -30,7 +30,9 @@ export default function Projects() {
               key={project.id}
               animation="fade-up"
               delay={index * 120}
+              threshold={0.18}
               className="flex flex-col w-full md:w-[calc((100%_-_2rem)/2)] lg:w-[calc((100%_-_4rem)/3)]"
+              innerClassName="flex-1 flex flex-col"
             >
               <ProjectCard project={project} index={index + 1} />
             </ScrollReveal>

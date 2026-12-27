@@ -109,7 +109,12 @@ export default function Contact({ onOpenResume }) {
     <section id="contact" className="py-16 sm:py-20 md:py-32 bg-[#F7F7F3] dark:bg-[#121212] border-t border-[#E8E8E3] dark:border-[#242424] transition-colors duration-300">
       <div className="section-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-          <ScrollReveal animation="slide-right" delay={0} className="lg:col-span-5 flex flex-col justify-between">
+          <ScrollReveal
+            animation="slide-right"
+            delay={0}
+            className="lg:col-span-5 flex flex-col"
+            innerClassName="flex-1 flex flex-col justify-between"
+          >
             <div>
               <div className="inline-flex items-center gap-2 mb-2">
                 <span className="pixel-badge">

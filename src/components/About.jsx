@@ -11,7 +11,12 @@ export default function About() {
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10">
           
-          <ScrollReveal animation="slide-right" delay={0} className="lg:col-span-5 flex flex-col justify-start space-y-4 sm:space-y-5">
+          <ScrollReveal
+            animation="slide-right"
+            delay={0}
+            className="lg:col-span-5"
+            innerClassName="flex flex-col justify-start space-y-4 sm:space-y-5"
+          >
             <div className="inline-flex items-center gap-2">
               <span className="pixel-badge">
                 {portfolioData.about.sectionLabel}

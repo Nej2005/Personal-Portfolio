@@ -32,7 +32,10 @@ function serverlessApiPlugin(env) {
                 apiKey: process.env.GEMINI_API_KEY || env.GEMINI_API_KEY,
                 configuredModel: process.env.GEMINI_TEXT_MODEL || env.GEMINI_TEXT_MODEL,
               });
-              res.end(JSON.stringify(result));
+              res.end(JSON.stringify({
+                reply: result.reply,
+                ...(result.navLinks ? { navLinks: result.navLinks } : {}),
+              }));
             } catch (err) {
               console.error('Local /api/chat Error:', err);
               const fallback = await generateChatResponse({
@@ -40,7 +43,10 @@ function serverlessApiPlugin(env) {
                 message: parsed.message,
                 apiKey: '',
               });
-              res.end(JSON.stringify(fallback));
+              res.end(JSON.stringify({
+                reply: fallback.reply,
+                ...(fallback.navLinks ? { navLinks: fallback.navLinks } : {}),
+              }));
             }
           });
           return;
