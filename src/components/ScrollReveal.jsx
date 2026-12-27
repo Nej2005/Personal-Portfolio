@@ -4,7 +4,7 @@ export default function ScrollReveal({
   children,
   animation = 'fade-up',
   delay = 0,
-  duration = 700,
+  duration = 750,
   threshold = 0.08,
   once = false,
   className = '',
@@ -14,38 +14,13 @@ export default function ScrollReveal({
 }) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
-  const scrollDirectionRef = useRef('down');
-  const lastScrollY = useRef(0);
-  const prefersReducedMotion = useRef(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    prefersReducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion.current) {
-      setIsVisible(true);
-      return;
-    }
-
-    const handleScrollDir = () => {
-      const currentScrollY = window.scrollY;
-      if (currentScrollY < lastScrollY.current - 5) {
-        scrollDirectionRef.current = 'up';
-      } else if (currentScrollY > lastScrollY.current + 5) {
-        scrollDirectionRef.current = 'down';
-      }
-      lastScrollY.current = currentScrollY;
-    };
-
-    window.addEventListener('scroll', handleScrollDir, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollDir);
-  }, []);
+  const [entryOrigin, setEntryOrigin] = useState('bottom');
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    if (prefersReducedMotion.current || !('IntersectionObserver' in window)) {
+    if (!('IntersectionObserver' in window)) {
       setIsVisible(true);
       return;
     }
@@ -61,6 +36,7 @@ export default function ScrollReveal({
             }
           }
         } else if (!once) {
+          setEntryOrigin(entry.boundingClientRect.top < 0 ? 'top' : 'bottom');
           setIsVisible(false);
         }
       },
@@ -78,28 +54,26 @@ export default function ScrollReveal({
   }, [threshold, once]);
 
   const getAnimationStyles = () => {
-    if (prefersReducedMotion.current || isVisible) {
+    if (isVisible) {
       return {
         opacity: 1,
         transform: 'translate3d(0, 0, 0) scale(1)',
         filter: 'blur(0px)',
-        transition: prefersReducedMotion.current
-          ? 'none'
-          : `opacity ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, filter ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+        transition: `opacity ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, filter ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
       };
     }
 
-    let initialTransform = 'translate3d(0, 24px, 0)';
-    if (scrollDirectionRef.current === 'up' && animation === 'fade-up') {
-      initialTransform = 'translate3d(0, -24px, 0)';
+    let initialTransform = 'translate3d(0, 36px, 0)';
+    if (entryOrigin === 'top' && animation === 'fade-up') {
+      initialTransform = 'translate3d(0, -36px, 0)';
     } else if (animation === 'fade-down') {
-      initialTransform = 'translate3d(0, -24px, 0)';
+      initialTransform = 'translate3d(0, -36px, 0)';
     } else if (animation === 'slide-right') {
-      initialTransform = 'translate3d(-32px, 0, 0)';
+      initialTransform = 'translate3d(-40px, 0, 0)';
     } else if (animation === 'slide-left') {
-      initialTransform = 'translate3d(32px, 0, 0)';
+      initialTransform = 'translate3d(40px, 0, 0)';
     } else if (animation === 'scale-up') {
-      initialTransform = 'scale(0.94) translate3d(0, 16px, 0)';
+      initialTransform = 'scale(0.9) translate3d(0, 20px, 0)';
     } else if (animation === 'fade-in') {
       initialTransform = 'translate3d(0, 0, 0)';
     }
@@ -107,7 +81,7 @@ export default function ScrollReveal({
     return {
       opacity: 0,
       transform: initialTransform,
-      filter: 'blur(3px)',
+      filter: 'blur(4px)',
       transition: 'opacity 250ms ease-out 0ms, transform 250ms ease-out 0ms, filter 250ms ease-out 0ms',
       willChange: 'opacity, transform, filter',
     };
