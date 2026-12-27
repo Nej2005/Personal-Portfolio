@@ -104,6 +104,32 @@ export const portfolioData = {
       featured: true
     },
     {
+      id: "ban-tray",
+      title: "Ban-Tray — AI Quota Tray Monitor",
+      description: "Lightweight Windows system tray app that tracks remaining Codex, Antigravity, and Claude Code quotas across multiple accounts with reset timers, low-quota alerts, and light/dark themes.",
+      technologies: ["Rust", "Win32 API", "GDI", "DWM", "Serde"],
+      image: "/projects_thumbnail/ban-tray/panel-themes.jpg",
+      gallery: [
+        {
+          src: "/projects_thumbnail/ban-tray/panel-themes.jpg",
+          title: "Quota Panel — Dark & Light Themes",
+          caption: "Multi-account quota dashboard showing 5-hour and weekly remaining limits, reset timers, and dark/light theme support."
+        },
+        {
+          src: "/projects_thumbnail/ban-tray/tray-hover.jpg",
+          title: "System Tray Hover Preview",
+          caption: "Hovering over the BT icon beside the Windows clock displays every account's remaining quota and low-quota alerts at a glance."
+        }
+      ],
+      githubUrl: "https://github.com/Nej2005/Ban-Tray",
+      sourceLabel: "Source Code & Video",
+      githubAccount: "Personal GitHub",
+      accountType: "personal",
+      category: "Desktop App",
+      demoUrl: null,
+      featured: true
+    },
+    {
       id: "kusa",
       title: "KUSA — Automatic Form Filler",
       description: "Local-first Chrome extension that saves reusable profile information and fills web forms securely with heuristic matching, automatic age calculation, and sensitive field protection.",
@@ -123,6 +149,7 @@ export const portfolioData = {
       technologies: ["Electron", "React", "Vite", "Node.js", "Express", "SQLite"],
       image: "/projects_thumbnail/STAT.jpg",
       githubUrl: "https://github.com/Nej2005/stat-app",
+      sourceLabel: "Source Code & Video",
       githubAccount: "Personal GitHub",
       accountType: "personal",
       category: "Desktop App",
@@ -130,8 +157,8 @@ export const portfolioData = {
       featured: true
     },
     {
-      id: "zentra",
-      title: "Zentra — IT Help Desk & Ticketing System",
+      id: "virspacio",
+      title: "Virspacio — IT Help Desk",
       description: "Collaborative OJT enterprise IT help desk and ticketing platform featuring role-based admin and user portals, SLA tracking, live ticket discussions, client network diagnostics, AI-assisted triage, governance audit logs, and Excel/CSV analytics exports.",
       role: "Full-stack",
       technologies: ["Java", "Spring Boot", "PostgreSQL", "JavaScript", "HTML5", "CSS3", "Docker"],
@@ -259,7 +286,7 @@ export const portfolioData = {
       {
         name: "JavaScript",
         logo: "javascript",
-        usedIn: "Personal Developer Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, STAT!, Zentra, PLP Lost and Found System, SVMS System"
+        usedIn: "Personal Developer Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, STAT!, Virspacio, PLP Lost and Found System, SVMS System"
       },
       {
         name: "TypeScript",
@@ -289,12 +316,12 @@ export const portfolioData = {
       {
         name: "HTML5",
         logo: "html5",
-        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Zentra, Academic Projects"
+        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Virspacio, Academic Projects"
       },
       {
         name: "CSS3",
         logo: "css3",
-        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Zentra, Academic Projects"
+        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Virspacio, Academic Projects"
       },
       {
         name: "Tailwind CSS",
@@ -304,7 +331,7 @@ export const portfolioData = {
       {
         name: "PostgreSQL",
         logo: "postgresql",
-        usedIn: "Zentra, PLP Lost and Found System, SVMS System"
+        usedIn: "Virspacio, PLP Lost and Found System, SVMS System"
       },
       {
         name: "PHP",
@@ -314,7 +341,7 @@ export const portfolioData = {
       {
         name: "Java",
         logo: "java",
-        usedIn: "Zentra, Academic Coursework & Object-Oriented Systems"
+        usedIn: "Virspacio, Academic Coursework & Object-Oriented Systems"
       },
       {
         name: "Python",

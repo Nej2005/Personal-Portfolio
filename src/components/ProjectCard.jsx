@@ -120,7 +120,7 @@ export default function ProjectCard({ project, index = 1, onOpenGallery }) {
                   title={`View repository on ${project.githubAccount || 'GitHub'}`}
                 >
                   <Github className="w-3.5 h-3.5" />
-                  <span>Source Code</span>
+                  <span>{project.sourceLabel || 'Source Code'}</span>
                 </a>
               ) : project.repoLabel ? (
                 <span

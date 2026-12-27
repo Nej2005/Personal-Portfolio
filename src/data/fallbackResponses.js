@@ -37,9 +37,10 @@ function findMentionedProject(promptLower) {
   const aliases = {
     'personal-portfolio': ['personal portfolio', 'developer portfolio', 'this portfolio'],
     'barbeque-ni-bebang': ['barbeque ni bebang', 'bbq ni bebang', 'bebang'],
+    'ban-tray': ['ban-tray', 'bantray', 'ban tray', 'quota', 'tray monitor'],
     kusa: ['kusa', 'form filler'],
     'stat-app': ['stat!', 'stat app', 'stat', 'to-do board', 'todo board', 'kanban'],
-    zentra: ['zentra', 'ticketing', 'help desk', 'ojt project', 'ojt'],
+    virspacio: ['virspacio', 'ticketing', 'help desk', 'ojt project', 'ojt'],
     tuklas: ['tuklas', 'examguard', 'examination system'],
     'plp-lost-and-found': ['lost and found', 'lforls'],
     'svms-system': ['svms', 'student violation'],
