@@ -1,10 +1,19 @@
 import React from 'react';
-import { Briefcase, ExternalLink, Github, GraduationCap, Lock, User } from 'lucide-react';
+import { Briefcase, ExternalLink, Github, GraduationCap, Images, Lock, User } from 'lucide-react';
 import TiltCard from './TiltCard';
 
-export default function ProjectCard({ project, index = 1 }) {
+export default function ProjectCard({ project, index = 1, onOpenGallery }) {
   const isOjt = project.accountType === 'ojt';
   const isSchool = project.accountType === 'school';
+  const hasGallery = Boolean(onOpenGallery && Array.isArray(project.gallery) && project.gallery.length > 0);
+
+  const handleBannerKeyDown = (e) => {
+    if (!hasGallery) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onOpenGallery();
+    }
+  };
 
   return (
     <TiltCard
@@ -13,7 +22,17 @@ export default function ProjectCard({ project, index = 1 }) {
       glare={true}
       className="card-minimal flex flex-col overflow-hidden group bg-white dark:bg-[#141414] h-full min-h-[440px] sm:min-h-[480px]"
     >
-      <div className="relative w-full h-32 sm:h-40 bg-[#F7F7F5] dark:bg-[#181818] border-b border-[#E8E8E3] dark:border-[#262626] flex items-center justify-between px-5 sm:px-7 overflow-hidden transition-colors shrink-0">
+      <div
+        onClick={hasGallery ? onOpenGallery : undefined}
+        onKeyDown={hasGallery ? handleBannerKeyDown : undefined}
+        role={hasGallery ? 'button' : undefined}
+        tabIndex={hasGallery ? 0 : undefined}
+        aria-label={hasGallery ? `View ${project.gallery.length} screenshots of ${project.title}` : undefined}
+        title={hasGallery ? 'Click to preview system screenshots' : undefined}
+        className={`relative w-full h-32 sm:h-40 bg-[#F7F7F5] dark:bg-[#181818] border-b border-[#E8E8E3] dark:border-[#262626] flex items-center justify-between px-5 sm:px-7 overflow-hidden transition-colors shrink-0 ${
+          hasGallery ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#111111] dark:focus-visible:ring-white' : ''
+        }`}
+      >
         {project.image && (
           <>
             <img
@@ -51,6 +70,16 @@ export default function ProjectCard({ project, index = 1 }) {
             )}
           </div>
         </div>
+
+        {hasGallery && (
+          <div
+            className="absolute bottom-2.5 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/90 dark:bg-[#141414]/90 text-[#111111] dark:text-white border border-[#E8E8E3] dark:border-[#333333] shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:scale-105 group-hover:border-[#111111]/40 dark:group-hover:border-white/40"
+            style={{ transform: 'translateZ(20px)' }}
+          >
+            <Images className="w-3 h-3" />
+            <span>{project.gallery.length} Photos</span>
+          </div>
+        )}
       </div>
 
       <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between" style={{ transform: 'translateZ(10px)' }}>

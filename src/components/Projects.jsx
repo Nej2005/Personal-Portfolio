@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
 import ProjectCard from './ProjectCard';
+import ProjectGalleryModal from './ProjectGalleryModal';
 import ScrollReveal from './ScrollReveal';
 
 export default function Projects() {
+  const [activeGalleryProject, setActiveGalleryProject] = useState(null);
+
   return (
     <section id="projects" className="py-16 sm:py-20 md:py-32 bg-white dark:bg-[#0D0D0D] transition-colors duration-300">
       <div className="section-container">
@@ -34,12 +37,21 @@ export default function Projects() {
               className="flex flex-col w-full md:w-[calc((100%_-_2rem)/2)] lg:w-[calc((100%_-_4rem)/3)]"
               innerClassName="flex-1 flex flex-col"
             >
-              <ProjectCard project={project} index={index + 1} />
+              <ProjectCard
+                project={project}
+                index={index + 1}
+                onOpenGallery={project.gallery?.length ? () => setActiveGalleryProject(project) : undefined}
+              />
             </ScrollReveal>
           ))}
         </div>
 
       </div>
+
+      <ProjectGalleryModal
+        project={activeGalleryProject}
+        onClose={() => setActiveGalleryProject(null)}
+      />
     </section>
   );
 }

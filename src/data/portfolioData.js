@@ -135,7 +135,29 @@ export const portfolioData = {
       description: "Collaborative OJT enterprise IT help desk and ticketing platform featuring role-based admin and user portals, SLA tracking, live ticket discussions, client network diagnostics, AI-assisted triage, governance audit logs, and Excel/CSV analytics exports.",
       role: "Full-stack",
       technologies: ["Java", "Spring Boot", "PostgreSQL", "JavaScript", "HTML5", "CSS3", "Docker"],
-      image: null,
+      image: "/projects_thumbnail/zentra/dashboard.jpg",
+      gallery: [
+        {
+          src: "/projects_thumbnail/zentra/dashboard.jpg",
+          title: "Dashboard",
+          caption: "Overview of ticket volume, status distribution, calendar activity, live recent activity feed, and SLA compliance."
+        },
+        {
+          src: "/projects_thumbnail/zentra/tickets.png",
+          title: "Ticket Queue & Management",
+          caption: "Filterable support queue with SLA timers, priority badges, assignee tracking, sorting, and bulk export tools."
+        },
+        {
+          src: "/projects_thumbnail/zentra/messages.jpg",
+          title: "Live Ticket Messages & AI Assist",
+          caption: "Dedicated discussion workspace between IT staff and requesters with unread filtering and AI-drafted reply assistance."
+        },
+        {
+          src: "/projects_thumbnail/zentra/login.jpg",
+          title: "Portal Login",
+          caption: "Dual-portal authentication interface separating the User Portal and Staff / Admin access."
+        }
+      ],
       githubUrl: null,
       repoLabel: "Private OJT Repository",
       accountType: "ojt",
