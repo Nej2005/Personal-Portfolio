@@ -1,8 +1,9 @@
 import React from 'react';
-import { ExternalLink, Github, GraduationCap, User } from 'lucide-react';
+import { Briefcase, ExternalLink, Github, GraduationCap, Lock, User } from 'lucide-react';
 import TiltCard from './TiltCard';
 
 export default function ProjectCard({ project, index = 1 }) {
+  const isOjt = project.accountType === 'ojt';
   const isSchool = project.accountType === 'school';
 
   return (
@@ -32,7 +33,12 @@ export default function ProjectCard({ project, index = 1 }) {
           </div>
 
           <div style={{ transform: 'translateZ(15px)' }}>
-            {isSchool ? (
+            {isOjt ? (
+              <span className="pixel-chip inline-flex items-center gap-1.5 shadow-2xs group-hover:border-[#111111]/40 dark:group-hover:border-white/40 transition-colors">
+                <Briefcase className="w-3 h-3 text-[#111111] dark:text-white" />
+                <span>OJT Project</span>
+              </span>
+            ) : isSchool ? (
               <span className="pixel-chip inline-flex items-center gap-1.5 shadow-2xs group-hover:border-[#111111]/40 dark:group-hover:border-white/40 transition-colors">
                 <GraduationCap className="w-3 h-3 text-[#111111] dark:text-white" />
                 <span>Academic Project</span>
@@ -75,7 +81,7 @@ export default function ProjectCard({ project, index = 1 }) {
 
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#F0F0EB] dark:border-[#222222] text-xs font-medium flex-wrap sm:flex-nowrap">
             <div className="flex items-center gap-3">
-              {project.githubUrl && (
+              {project.githubUrl ? (
                 <a
                   href={project.githubUrl}
                   target="_blank"
@@ -87,7 +93,15 @@ export default function ProjectCard({ project, index = 1 }) {
                   <Github className="w-3.5 h-3.5" />
                   <span>Source Code</span>
                 </a>
-              )}
+              ) : project.repoLabel ? (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[#777777] dark:text-[#888888]"
+                  title="Private company repository"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>{project.repoLabel}</span>
+                </span>
+              ) : null}
               {project.demoUrl && (
                 <a
                   href={project.demoUrl}

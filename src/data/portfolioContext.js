@@ -40,11 +40,15 @@ SOFT SKILLS:
 ${portfolioData.about.softSkills.map(s => `- ${s.name}: ${s.desc}`).join('\n')}
 
 PROJECTS BUILT:
-${portfolioData.projects.map(p => `Project: ${p.title}
+${portfolioData.projects.map(p => {
+  const typeLabel = p.accountType === 'ojt' ? 'OJT Project' : p.accountType === 'school' ? 'Academic Project' : 'Personal Build';
+  const repoLine = p.githubUrl ? `GitHub: ${p.githubUrl}` : p.repoLabel ? `Repository: ${p.repoLabel}` : '';
+  return `Project: ${p.title}
+  Type: ${typeLabel}${p.role ? `\n  Role: ${p.role}` : ''}
   Description: ${p.description}
-  Technologies Used: ${p.technologies.join(', ')}
-  GitHub: ${p.githubUrl}
-`).join('\n')}
+  Technologies Used: ${p.technologies.join(', ')}${repoLine ? `\n  ${repoLine}` : ''}
+`;
+}).join('\n')}
 
 PROFESSIONAL EXPERIENCE:
 ${portfolioData.experience ? portfolioData.experience.map(exp => `Current Role: ${exp.role} at ${exp.company} (${exp.period}, ${exp.employmentType}, ${exp.location})${exp.promotedDate ? `\n  Promotion: Promoted from ${exp.previousRole || 'previous role'} to ${exp.role} on ${exp.promotedDate}` : ''}

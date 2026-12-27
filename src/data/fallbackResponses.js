@@ -39,6 +39,7 @@ function findMentionedProject(promptLower) {
     'barbeque-ni-bebang': ['barbeque ni bebang', 'bbq ni bebang', 'bebang'],
     kusa: ['kusa', 'form filler'],
     'stat-app': ['stat!', 'stat app', 'stat', 'to-do board', 'todo board', 'kanban'],
+    zentra: ['zentra', 'ticketing', 'help desk', 'ojt project', 'ojt'],
     tuklas: ['tuklas', 'examguard', 'examination system'],
     'plp-lost-and-found': ['lost and found', 'lforls'],
     'svms-system': ['svms', 'student violation'],
@@ -76,6 +77,8 @@ function formatProjectDetail(project) {
   }
   if (project.githubUrl) {
     lines.push(`- **GitHub**: ${project.githubUrl}`);
+  } else if (project.repoLabel) {
+    lines.push(`- **Repository**: ${project.repoLabel}`);
   }
   if (project.demoUrl) {
     lines.push(`- **Live Demo**: ${project.demoUrl}`);

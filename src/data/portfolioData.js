@@ -130,6 +130,20 @@ export const portfolioData = {
       featured: true
     },
     {
+      id: "zentra",
+      title: "Zentra — IT Help Desk & Ticketing System",
+      description: "Collaborative OJT enterprise IT help desk and ticketing platform featuring role-based admin and user portals, SLA tracking, live ticket discussions, client network diagnostics, AI-assisted triage, governance audit logs, and Excel/CSV analytics exports.",
+      role: "Full-stack",
+      technologies: ["Java", "Spring Boot", "PostgreSQL", "JavaScript", "HTML5", "CSS3", "Docker"],
+      image: null,
+      githubUrl: null,
+      repoLabel: "Private OJT Repository",
+      accountType: "ojt",
+      category: "Web System",
+      demoUrl: null,
+      featured: true
+    },
+    {
       id: "tuklas",
       title: "TUKLAS — AI-Powered Examination System",
       description: "AI-powered examination system integrating automated test generation, real-time browser and webcam proctoring, and Random Forest-based prediction of academic dishonesty.",
@@ -233,7 +247,7 @@ export const portfolioData = {
       {
         name: "JavaScript",
         logo: "javascript",
-        usedIn: "Personal Developer Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, STAT!, PLP Lost and Found System, SVMS System"
+        usedIn: "Personal Developer Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, STAT!, Zentra, PLP Lost and Found System, SVMS System"
       },
       {
         name: "TypeScript",
@@ -263,12 +277,12 @@ export const portfolioData = {
       {
         name: "HTML5",
         logo: "html5",
-        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Academic Projects"
+        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Zentra, Academic Projects"
       },
       {
         name: "CSS3",
         logo: "css3",
-        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Academic Projects"
+        usedIn: "Personal Portfolio, Barbeque ni Bebang, KUSA — Automatic Form Filler, Zentra, Academic Projects"
       },
       {
         name: "Tailwind CSS",
@@ -278,7 +292,7 @@ export const portfolioData = {
       {
         name: "PostgreSQL",
         logo: "postgresql",
-        usedIn: "PLP Lost and Found System, SVMS System"
+        usedIn: "Zentra, PLP Lost and Found System, SVMS System"
       },
       {
         name: "PHP",
@@ -288,7 +302,7 @@ export const portfolioData = {
       {
         name: "Java",
         logo: "java",
-        usedIn: "Academic Coursework & Object-Oriented Systems"
+        usedIn: "Zentra, Academic Coursework & Object-Oriented Systems"
       },
       {
         name: "Python",
