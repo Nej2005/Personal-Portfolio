@@ -216,50 +216,40 @@ export const portfolioData = {
       companyInitials: "CC",
       initials: "CC",
       employmentType: "Contract",
-      period: "September 2026 – Present",
+      period: "Sep 2026 – Present",
       location: "Remote",
-      summary: "Promoted to Team Lead Developer on December 1, 2026 to lead the development team—coordinating tasks, guiding technical execution, and overseeing browser automation, workflow pipelines, and database operations.",
+      summary: "Leading team deliverables, technical execution, and browser automation pipelines.",
       highlights: [
-        "Leading and coordinating development team tasks and deliverables",
-        "Guiding technical implementation and reviewing automation scripts",
-        "Overseeing browser autofill pipelines, NocoBase workflows, and selector rules",
-        "Supporting team debugging, live testing, and PostgreSQL data operations"
+        "Task coordination & script reviews",
+        "Autofill pipelines & NocoBase workflow oversight",
+        "Live testing & PostgreSQL data operations"
       ],
       roles: [
         {
           title: "Team Lead Developer",
-          period: "December 1, 2026 – Present",
+          period: "Dec 1, 2026 – Present",
           badge: "Promoted",
-          summary: "Promoted to Team Lead Developer on December 1, 2026 to lead the development team—coordinating tasks, guiding technical execution, and overseeing browser automation, workflow pipelines, and database operations.",
+          summary: "Leading team deliverables, technical execution, and browser automation pipelines.",
           highlights: [
-            "Leading and coordinating development team tasks and deliverables",
-            "Guiding technical implementation and reviewing automation scripts",
-            "Overseeing browser autofill pipelines, NocoBase workflows, and selector rules",
-            "Supporting team debugging, live testing, and PostgreSQL data operations"
+            "Task coordination & script reviews",
+            "Autofill pipelines & NocoBase workflow oversight",
+            "Live testing & PostgreSQL data operations"
           ]
         },
         {
           title: "Junior Software Developer",
-          period: "September 2026 – November 2026",
-          summary: "Developed browser helper scripts and userscripts to automate live employer application form filling, workflow pipelines, and database management.",
-          highlights: [
-            "Browser helper userscripts & live employer form autofill",
-            "Automation workflows in NocoBase & low-code systems",
-            "Node.js automation scripts and data tools",
-            "PostgreSQL querying, cleaning, and data maintenance",
-            "Dynamic site selector rules & database configurations",
-            "In-browser real-user testing & diagnostics"
-          ]
+          period: "Sep 2026 – Nov 2026",
+          summary: "Built browser userscripts, Node.js automation tools, NocoBase workflows, and PostgreSQL data pipelines for live employer form autofill.",
+          highlights: []
         }
       ],
       technologies: [
-        "Team Leadership",
         "Node.js",
-        "Userscripts",
-        "Browser Automation",
+        "JavaScript",
         "PostgreSQL",
         "NocoBase",
-        "JavaScript"
+        "Userscripts",
+        "Browser Automation"
       ]
     }
   ],
