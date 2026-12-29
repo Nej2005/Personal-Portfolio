@@ -1,4 +1,5 @@
 {
+  "buildCommand": "node scripts/restore-media.mjs && npm run build",
   "functions": {
     "api/chat.js": {
       "maxDuration": 30

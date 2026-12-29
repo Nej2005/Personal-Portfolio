@@ -34,7 +34,8 @@ dist-ssr
 *credentials*.json
 *service-account*.json
 
-# Prevent duplicate root asset folders (served assets live under public/)
+# Public site media stays local and out of the GitHub source tree.
+/public/
 /Certifications/
 /projects_thumbnail/
 

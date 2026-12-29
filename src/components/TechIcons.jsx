@@ -8,7 +8,7 @@ import {
 import { FaCss3Alt, FaJava, FaWindows } from 'react-icons/fa6';
 import { VscOpenai, VscVscode } from 'react-icons/vsc';
 import {
-  Blocks, Bot, Braces, FileCode2, Layers, Palette, PenTool,
+  Blocks, Bot, FileCode2, PanelsTopLeft, Palette,
   Trees, Zap,
 } from 'lucide-react';
 
@@ -27,10 +27,7 @@ export const techIcons = {
   Vite: SiVite,
   Electron: SiElectron,
   'Win32 API': FaWindows,
-  GDI: PenTool,
-  DWM: Layers,
   'Chrome Extension API': SiGooglechrome,
-  Serde: Braces,
   'Node.js': SiNodedotjs,
   Express: SiExpress,
   'Spring Boot': SiSpringboot,
@@ -48,6 +45,7 @@ export const techIcons = {
   Userscripts: FileCode2,
   'Browser Automation': Bot,
   'VS Code': VscVscode,
+  HERDR: PanelsTopLeft,
   Git: SiGit,
   GitHub: SiGithub,
   Figma: SiFigma,

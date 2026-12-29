@@ -34,12 +34,13 @@ export default function SkillList({ title, items }) {
         </span>
       </div>
 
-      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3.5">
+      <ul className="mt-3 -mx-2 grid grid-cols-2 gap-1">
         {items.map(name => {
           const Icon = techIcons[name] || Code2;
           return (
-            <li key={name} className="flex min-h-6 items-center gap-2.5 text-[13px] font-medium leading-tight tracking-tight text-[#363636] dark:text-[#D6D6D6]">
-              <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-portfolio-primary dark:text-[#EDEDED]" />
+            <li key={name} className="group/tool flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] font-medium leading-tight tracking-tight text-[#363636] dark:text-[#D6D6D6]
+                motion-safe:transition-colors duration-150 hover:bg-portfolio-primary hover:text-white dark:hover:bg-white dark:hover:text-portfolio-primary">
+              <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0 motion-safe:transition-transform motion-safe:group-hover/tool:-rotate-12 motion-safe:group-hover/tool:scale-110" />
               <span className="text-balance [overflow-wrap:anywhere]">{name === 'Express' ? 'Express.js' : name}</span>
             </li>
           );

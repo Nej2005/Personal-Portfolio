@@ -13,7 +13,7 @@ export const skillGroups = [
   },
   {
     title: 'Desktop & Browser',
-    items: ['Electron', 'Win32 API', 'GDI', 'DWM', 'Serde', 'Chrome Extension API'],
+    items: ['Electron', 'Win32 API', 'Chrome Extension API'],
   },
   {
     title: 'Backend & Data',
@@ -27,16 +27,17 @@ export const skillGroups = [
   },
   {
     title: 'Tools & Design',
-    items: ['VS Code', 'Git', 'GitHub', 'Figma', 'Canva', 'Draw.io', 'Notion', 'Discord'],
+    items: ['VS Code', 'HERDR', 'Git', 'GitHub', 'Figma', 'Canva', 'Draw.io', 'Notion', 'Discord'],
     notes: 'VS Code is the primary editor. Git and GitHub support version control. Figma, Canva, and Draw.io are used for design, wireframes, and diagrams. Notion and Discord support documentation and team collaboration.',
   },
 ];
 
 // Keep new project and work technologies visible until they have a category.
+const excluded = new Set(['GDI', 'DWM', 'Serde']);
 const grouped = new Set(skillGroups.flatMap(group => group.items));
 const technologies = [...portfolioData.projects, ...portfolioData.experience]
   .flatMap(entry => entry.technologies);
-const additional = [...new Set(technologies)].filter(name => !grouped.has(name));
+const additional = [...new Set(technologies)].filter(name => !grouped.has(name) && !excluded.has(name));
 
 if (additional.length) {
   skillGroups.push({ title: 'Other Technologies', items: additional });

@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useLayoutEffect, useRef } from 'react';
 import { X, MoreHorizontal, RotateCcw, MoveDiagonal2 } from 'lucide-react';
-import { portfolioData } from '../../data/portfolioData';
 import RobotAvatar from './RobotAvatar';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
@@ -13,18 +12,9 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
   const [status, setStatus] = useState(null);
   const [speakingText, setSpeakingText] = useState(null);
   const [showMenu, setShowMenu] = useState(false);
-  const messagesEndRef = useRef(null);
-
-  const [dimensions, setDimensions] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const isMobile = window.innerWidth < 640;
-      return {
-        width: isMobile ? Math.min(window.innerWidth - 24, 380) : 380,
-        height: isMobile ? 480 : 540,
-      };
-    }
-    return { width: 380, height: 540 };
-  });
+  const dialogRef = useRef(null);
+  const conversationRef = useRef(null);
+  const [dimensions, setDimensions] = useState({ width: 380, height: 540 });
   const [isResizing, setIsResizing] = useState(false);
   const startPosRef = useRef({ x: 0, y: 0, startWidth: 380, startHeight: 540 });
 
@@ -81,15 +71,68 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
     window.addEventListener('touchend', onTouchEnd);
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    const mobile = window.matchMedia('(max-width: 639px), (pointer: coarse) and (max-height: 600px)');
+    const viewport = window.visualViewport;
+    let unlock;
 
-  useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
-    }
-  }, [messages, status, isOpen]);
+    const fitViewport = () => {
+      const list = conversationRef.current;
+      const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+      const height = viewport?.height ?? window.innerHeight;
+      dialog.style.top = `${viewport?.offsetTop ?? 0}px`;
+      dialog.style.height = `${height}px`;
+      dialog.classList.toggle('chat-compact', height < 340);
+      if (atBottom && list.dataset.hasMessages) list.scrollTop = list.scrollHeight;
+    };
+
+    const updateMode = () => {
+      unlock?.();
+      dialog.close();
+      dialog.classList.toggle('chat-mobile', mobile.matches);
+      if (!mobile.matches) {
+        dialog.style.removeProperty('top');
+        dialog.style.removeProperty('height');
+        dialog.classList.remove('chat-compact');
+        dialog.show();
+        return;
+      }
+
+      // Keep iOS from panning the underlying document at either end of the chat.
+      const y = window.scrollY;
+      document.body.style.setProperty('--chat-scroll', `-${y}px`);
+      document.documentElement.classList.add('chat-open');
+      dialog.showModal();
+      fitViewport();
+      viewport?.addEventListener('resize', fitViewport);
+      viewport?.addEventListener('scroll', fitViewport);
+      window.addEventListener('resize', fitViewport);
+      unlock = () => {
+        viewport?.removeEventListener('resize', fitViewport);
+        viewport?.removeEventListener('scroll', fitViewport);
+        window.removeEventListener('resize', fitViewport);
+        document.documentElement.classList.remove('chat-open');
+        document.body.style.removeProperty('--chat-scroll');
+        window.scrollTo({ top: y, behavior: 'instant' });
+        unlock = null;
+      };
+    };
+
+    updateMode();
+    mobile.addEventListener('change', updateMode);
+    return () => {
+      mobile.removeEventListener('change', updateMode);
+      dialog.close();
+      unlock?.();
+    };
+  }, [isOpen]);
+
+  useLayoutEffect(() => {
+    const list = conversationRef.current;
+    if (list) list.scrollTop = messages.length ? list.scrollHeight : 0;
+  }, [messages, isOpen]);
 
   const handleClose = () => {
     stopSpeaking();
@@ -174,19 +217,18 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
   if (!isOpen) return null;
 
   return (
-    <div 
-      className={`fixed right-3 left-3 sm:left-auto sm:right-6 z-50 transition-[bottom] duration-150 ease-out ${isResizing ? 'select-none pointer-events-auto' : ''}`}
-      style={{ bottom: `${bottomOffset + 70}px` }}
+    <dialog
+      ref={dialogRef}
+      aria-label="Nini assistant"
+      onCancel={handleClose}
+      className={`chat-window fixed z-50 bg-transparent text-inherit overflow-visible ${isResizing ? 'select-none' : ''}`}
+      style={{
+        '--chat-bottom': `${bottomOffset + 70}px`,
+        '--chat-width': `${dimensions.width}px`,
+        '--chat-height': `${dimensions.height}px`,
+      }}
     >
-      <div 
-        className="relative animate-scaleUp"
-        style={{
-          width: `${dimensions.width}px`,
-          height: `${dimensions.height}px`,
-          maxWidth: 'calc(100vw - 24px)',
-          maxHeight: 'calc(100vh - 100px)',
-        }}
-      >
+      <div className="relative h-full animate-scaleUp">
         <div
           onMouseDown={(e) => {
             e.preventDefault();
@@ -197,7 +239,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
               handleResizeStart(e.touches[0].clientX, e.touches[0].clientY);
             }
           }}
-          className={`absolute -top-2 -left-2 z-50 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center cursor-nwse-resize select-none touch-none transition-all duration-150 shadow-sm border-2 border-white dark:border-[#141414] group/handle ${
+          className={`chat-resize absolute -top-2 -left-2 z-50 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center cursor-nwse-resize select-none touch-none transition-all duration-150 shadow-sm border-2 border-white dark:border-[#141414] group/handle ${
             isResizing
               ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111] scale-110'
               : 'bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:scale-110 active:scale-95'
@@ -213,7 +255,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
         </div>
 
         <div className="w-full h-full bg-white dark:bg-[#141414] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E8E8E3] dark:border-[#282828] overflow-hidden flex flex-col justify-between">
-          <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-[#F0F0EB] dark:border-[#222222] flex items-center justify-between bg-white dark:bg-[#141414] relative">
+          <div className="chat-header shrink-0 px-4 sm:px-5 py-3 sm:py-4 border-b border-[#F0F0EB] dark:border-[#222222] flex items-center justify-between bg-white dark:bg-[#141414] relative">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <RobotAvatar className="w-7 h-7 sm:w-8 sm:h-8" hasOnlineDot={true} />
               <div>
@@ -234,7 +276,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
           <div className="flex items-center gap-1 relative">
             <button
               onClick={() => setShowMenu(!showMenu)}
-              className="p-1.5 rounded-full text-[#777777] dark:text-[#AAAAAA] hover:text-black dark:hover:text-white hover:bg-[#F2F2EC] dark:hover:bg-[#222222] transition-colors cursor-pointer"
+              className="p-2.5 rounded-full text-[#777777] dark:text-[#AAAAAA] hover:text-black dark:hover:text-white hover:bg-[#F2F2EC] dark:hover:bg-[#222222] transition-colors cursor-pointer"
               aria-label="Options"
             >
               <MoreHorizontal className="w-4 h-4" />
@@ -254,7 +296,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
 
             <button
               onClick={handleClose}
-              className="p-1.5 rounded-full text-[#777777] dark:text-[#AAAAAA] hover:text-black dark:hover:text-white hover:bg-[#F2F2EC] dark:hover:bg-[#222222] transition-colors cursor-pointer"
+              className="p-2.5 rounded-full text-[#777777] dark:text-[#AAAAAA] hover:text-black dark:hover:text-white hover:bg-[#F2F2EC] dark:hover:bg-[#222222] transition-colors cursor-pointer"
               aria-label="Close assistant"
             >
               <X className="w-4 h-4" />
@@ -262,7 +304,11 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
           </div>
         </div>
 
-        <div className="flex-1 px-3.5 sm:px-5 py-3 sm:py-4 overflow-y-auto bg-white dark:bg-[#141414] space-y-3 sm:space-y-3.5">
+        <div
+          ref={conversationRef}
+          data-has-messages={messages.length || undefined}
+          className="min-h-0 overscroll-contain [overflow-wrap:anywhere] flex-1 px-3.5 sm:px-5 py-3 sm:py-4 overflow-y-auto bg-white dark:bg-[#141414] space-y-3 sm:space-y-3.5"
+        >
           <div className="p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1C1C1C] border border-transparent space-y-1.5">
             <p className="text-xs text-[#333333] dark:text-[#EDEDED] leading-relaxed font-semibold">
               👋 Hi! I'm Nini, Jenny's AI assistant.
@@ -297,10 +343,9 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
 
           {status && status !== 'speaking' && <AIStatus status={status} />}
 
-          <div ref={messagesEndRef} />
         </div>
 
-        <div className="p-3 sm:p-3.5 bg-white dark:bg-[#141414] border-t border-[#F0F0EB] dark:border-[#222222]">
+        <div className="chat-composer shrink-0 p-3 sm:p-3.5 bg-white dark:bg-[#141414] border-t border-[#F0F0EB] dark:border-[#222222]">
           <ChatInput 
             onSendMessage={handleSendMessage} 
             disabled={status === 'generating'} 
@@ -309,6 +354,6 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
 
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

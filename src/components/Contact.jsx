@@ -1,21 +1,19 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Mail, 
   Phone, 
   MapPin, 
   Linkedin, 
-  Github, 
-  GraduationCap, 
   Send, 
   CheckCircle2, 
   AlertCircle,
-  ChevronDown,
   ExternalLink,
   ArrowUpRight,
   FileText,
-  User
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import GitHubProfiles from './GitHubProfiles';
+import CopyButton from './CopyButton';
 import ScrollReveal from './ScrollReveal';
 
 export default function Contact({ onOpenResume }) {
@@ -30,19 +28,6 @@ export default function Contact({ onOpenResume }) {
     submitted: false,
     error: null,
   });
-
-  const [showGithubDropdown, setShowGithubDropdown] = useState(false);
-  const githubDropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (githubDropdownRef.current && !githubDropdownRef.current.contains(event.target)) {
-        setShowGithubDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -131,52 +116,27 @@ export default function Contact({ onOpenResume }) {
               </p>
 
               <div className="mt-6 sm:mt-8 space-y-3.5 sm:space-y-4">
-                <a
-                  href={`mailto:${portfolioData.personal.email}`}
-                  className="flex items-center gap-3 sm:gap-3.5 text-sm text-[#333333] dark:text-[#CCCCCC] hover:text-black dark:hover:text-white transition-colors group min-w-0"
-                >
-                  <div className="w-9 h-9 rounded-full bg-white dark:bg-[#181818] border border-[#E8E8E3] dark:border-[#2C2C2C] flex items-center justify-center text-[#111111] dark:text-white group-hover:border-[#111111] dark:group-hover:border-white transition-colors flex-shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-[10px] sm:text-[11px] uppercase font-bold text-[#888888] dark:text-[#777777]">Email</span>
-                    <span className="font-medium text-xs sm:text-sm break-all sm:break-normal">{portfolioData.personal.email}</span>
-                  </div>
-                </a>
-
-                <a
-                  href={`tel:${portfolioData.personal.phone.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-3 sm:gap-3.5 text-sm text-[#333333] dark:text-[#CCCCCC] hover:text-black dark:hover:text-white transition-colors group min-w-0"
-                  title="Call Primary Phone"
-                >
-                  <div className="w-9 h-9 rounded-full bg-white dark:bg-[#181818] border border-[#E8E8E3] dark:border-[#2C2C2C] flex items-center justify-center text-[#111111] dark:text-white group-hover:border-[#111111] dark:group-hover:border-white transition-colors flex-shrink-0">
-                    <Phone className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-[10px] sm:text-[11px] uppercase font-bold text-[#888888] dark:text-[#777777]">
-                      {portfolioData.personal.secondaryPhone ? 'Phone (Primary)' : 'Phone'}
-                    </span>
-                    <span className="font-medium text-xs sm:text-sm">{portfolioData.personal.phone}</span>
-                  </div>
-                </a>
-
-                {portfolioData.personal.secondaryPhone && (
-                  <a
-                    href={`tel:${portfolioData.personal.secondaryPhone.replace(/\s+/g, '')}`}
-                    className="flex items-center gap-3 sm:gap-3.5 text-sm text-[#333333] dark:text-[#CCCCCC] hover:text-black dark:hover:text-white transition-colors group min-w-0"
-                    title="Call Secondary Phone"
-                  >
-                    <div className="w-9 h-9 rounded-full bg-white dark:bg-[#181818] border border-[#E8E8E3] dark:border-[#2C2C2C] flex items-center justify-center text-[#111111] dark:text-white group-hover:border-[#111111] dark:group-hover:border-white transition-colors flex-shrink-0">
-                      <Phone className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-[10px] sm:text-[11px] uppercase font-bold text-[#888888] dark:text-[#777777]">
-                        Phone (Secondary)
+                {[
+                  { label: 'Email', value: portfolioData.personal.email, icon: Mail },
+                  { label: 'Primary phone', value: portfolioData.personal.phone, icon: Phone },
+                  { label: 'Secondary phone', value: portfolioData.personal.secondaryPhone, icon: Phone },
+                ].map(({ label, value, icon: Icon }) => value && (
+                  <div key={label} className="flex items-center gap-2 text-[#333333] dark:text-[#CCCCCC]">
+                    <a
+                      href={Icon === Mail ? `mailto:${value}` : `tel:${value.replace(/\s+/g, '')}`}
+                      className="group flex min-w-0 flex-1 items-center gap-3 sm:gap-3.5 hover:text-black dark:hover:text-white"
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-portfolio-border bg-white transition-colors group-hover:border-current dark:border-[#2C2C2C] dark:bg-[#181818]">
+                        <Icon size={16} />
                       </span>
-                      <span className="font-medium text-xs sm:text-sm">{portfolioData.personal.secondaryPhone}</span>
-                    </div>
-                  </a>
-                )}
+                      <span className="min-w-0">
+                        <span className="block text-[10px] sm:text-[11px] uppercase font-bold text-neutral-500 dark:text-neutral-400">{label}</span>
+                        <span className="font-medium text-xs sm:text-sm [overflow-wrap:anywhere]">{value}</span>
+                      </span>
+                    </a>
+                    <CopyButton value={value} label={label.toLowerCase()} />
+                  </div>
+                ))}
 
                 <div className="flex items-center gap-3 sm:gap-3.5 text-sm text-[#333333] dark:text-[#CCCCCC] min-w-0">
                   <div className="w-9 h-9 rounded-full bg-white dark:bg-[#181818] border border-[#E8E8E3] dark:border-[#2C2C2C] flex items-center justify-center text-[#111111] dark:text-white flex-shrink-0">
@@ -207,86 +167,7 @@ export default function Contact({ onOpenResume }) {
                   <ExternalLink className="w-3 h-3 opacity-60 group-hover:opacity-100" />
                 </a>
 
-                <div className="relative" ref={githubDropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setShowGithubDropdown(!showGithubDropdown)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#181818] border border-[#E8E8E3] dark:border-[#2C2C2C] text-xs font-semibold text-[#444444] dark:text-[#AAAAAA] hover:text-black dark:hover:text-white hover:border-[#111111] dark:hover:border-white transition-all shadow-2xs cursor-pointer ${
-                      showGithubDropdown ? 'border-[#111111] dark:border-white bg-[#F7F7F3] dark:bg-[#202020] text-[#111111] dark:text-white' : ''
-                    }`}
-                    aria-label="GitHub Profiles (Personal & School)"
-                    aria-expanded={showGithubDropdown}
-                  >
-                    <Github className="w-4 h-4" />
-                    <span>GitHub Accounts</span>
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showGithubDropdown ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  {showGithubDropdown && (
-                    <div className="absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 bottom-full mb-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] bg-white dark:bg-[#181818] border border-[#E8E8E3] dark:border-[#2C2C2C] shadow-2xl rounded-2xl p-2 z-50 animate-scaleUp text-left">
-                      <div className="px-3 py-1.5 border-b border-[#F0F0EB] dark:border-[#262626] mb-1 flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#888888] dark:text-[#777777]">
-                          GitHub Profiles
-                        </span>
-                        <span className="text-[10px] text-[#999999] dark:text-[#666666]">
-                          2 accounts
-                        </span>
-                      </div>
-
-                      <a
-                        href={portfolioData.personal.githubAccounts?.personal?.url || portfolioData.personal.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setShowGithubDropdown(false)}
-                        className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F7F7F3] dark:hover:bg-[#222222] transition-colors group/item"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#F7F7F3] dark:bg-[#252525] border border-[#E8E8E3] dark:border-[#333333] flex items-center justify-center text-[#111111] dark:text-white flex-shrink-0 group-hover/item:border-[#111111] dark:group-hover/item:border-white transition-colors mt-0.5">
-                          <User className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#111111] dark:text-white">
-                              {portfolioData.personal.githubAccounts?.personal?.label || "Personal GitHub"}
-                            </span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 rounded text-neutral-600 dark:text-neutral-300">
-                              @{portfolioData.personal.githubAccounts?.personal?.username || "Nej2005"}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#666666] dark:text-[#999999] mt-0.5 leading-snug">
-                            {portfolioData.personal.githubAccounts?.personal?.description || "Personal builds, experiments & AI projects"}
-                          </p>
-                        </div>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#888888] group-hover/item:text-[#111111] dark:group-hover/item:text-white flex-shrink-0 mt-1" />
-                      </a>
-
-                      <a
-                        href={portfolioData.personal.githubAccounts?.school?.url || "https://github.com/jennyhernandez"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setShowGithubDropdown(false)}
-                        className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F7F7F3] dark:hover:bg-[#222222] transition-colors group/item mt-0.5"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#F7F7F3] dark:bg-[#252525] border border-[#E8E8E3] dark:border-[#333333] flex items-center justify-center text-[#111111] dark:text-white flex-shrink-0 group-hover/item:border-[#111111] dark:group-hover/item:border-white transition-colors mt-0.5">
-                          <GraduationCap className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#111111] dark:text-white">
-                              {portfolioData.personal.githubAccounts?.school?.label || "School GitHub"}
-                            </span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 rounded text-neutral-600 dark:text-neutral-300">
-                              @{portfolioData.personal.githubAccounts?.school?.username || "jennyhernandez"}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#666666] dark:text-[#999999] mt-0.5 leading-snug">
-                            {portfolioData.personal.githubAccounts?.school?.description || "Academic coursework & university projects"}
-                          </p>
-                        </div>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#888888] group-hover/item:text-[#111111] dark:group-hover/item:text-white flex-shrink-0 mt-1" />
-                      </a>
-                    </div>
-                  )}
-                </div>
+                <GitHubProfiles contact />
 
                 <button
                   type="button"

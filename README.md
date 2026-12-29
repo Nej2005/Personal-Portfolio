@@ -36,8 +36,8 @@ Before running the project locally, ensure you have the following installed on y
 
 1. **Clone the Repository**
    ```bash
-   git clone https://github.com/Nej2005/Portfolio.git
-   cd Portfolio
+   git clone https://github.com/Nej2005/Personal-Portfolio.git
+   cd Personal-Portfolio
    ```
 
 2. **Install Dependencies**
@@ -45,7 +45,12 @@ Before running the project locally, ensure you have the following installed on y
    npm install
    ```
 
-3. **Configure Environment Variables**
+3. **Restore portfolio media**
+   The images and documents in `public/` are excluded from Git. To populate a fresh checkout, run `node scripts/restore-media.mjs`. Vercel runs this before building and verifies downloads against `scripts/site-media.json`. Keep a separate backup of the originals. A fresh deployment depends on the current production site being available.
+
+   Files served on the website are publicly downloadable. Keep confidential files outside `public/`.
+
+4. **Configure Environment Variables**
    Create a `.env` file in the root directory and specify your configuration:
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here

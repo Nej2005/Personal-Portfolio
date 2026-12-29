@@ -74,7 +74,7 @@ export default function App() {
       <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
       <SideDots />
 
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         <Hero onOpenResume={() => setIsResumeOpen(true)} />
         <Projects />
         <Experience />
@@ -89,7 +89,7 @@ export default function App() {
         onClose={() => setIsResumeOpen(false)}
       />
 
-      <Footer />
+      <Footer visible={bottomOffset > 24} />
 
       <AIAssistant
         isOpen={isAIOpen}
