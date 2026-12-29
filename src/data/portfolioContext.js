@@ -1,4 +1,5 @@
 import { portfolioData } from './portfolioData.js';
+import { skillGroups } from './skills.js';
 
 export const portfolioContextPrompt = `You are Nini, the friendly, intelligent, and helpful AI portfolio assistant for ${portfolioData.personal.name}, a 4th-year BSIT student at Pamantasan ng Lungsod ng Pasig.
 
@@ -62,11 +63,8 @@ ${Array.isArray(exp.roles) && exp.roles.length > 0
   Technologies: ${exp.technologies.join(', ')}
 `).join('\n') : ''}
 
-PROGRAMMING LANGUAGES:
-${portfolioData.skills.programmingLanguages.map(s => `- ${s.name} (USED IN: ${s.usedIn})`).join('\n')}
-
-DEVELOPER TOOLS:
-${portfolioData.skills.developerTools.map(s => `- ${s.name} (USED IN: ${s.usedIn})`).join('\n')}
+TECHNICAL SKILLS:
+${skillGroups.map(group => `- ${group.title}: ${group.items.join(', ')}${group.notes ? `\n  ${group.notes}` : ''}`).join('\n')}
 
 CERTIFICATIONS:
 ${portfolioData.certifications.map(c => `- ${c.name} issued by ${c.issuer} (${c.year}) [${c.badge}]`).join('\n')}

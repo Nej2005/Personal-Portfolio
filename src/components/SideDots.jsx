@@ -80,7 +80,7 @@ export default function SideDots() {
   return (
     <nav 
       aria-label="Section navigation"
-      className="hidden md:flex fixed left-3 md:left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-1 p-1.5 sm:p-2 rounded-full bg-white/80 dark:bg-[#181818]/80 backdrop-blur-md border border-[#E8E8E3] dark:border-[#2C2C2C] shadow-sm transition-all duration-300"
+      className="hidden md:flex fixed left-1.5 lg:left-3 min-[1344px]:left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-1 p-1 min-[1344px]:p-2 rounded-full bg-white/80 dark:bg-[#181818]/80 backdrop-blur-md border border-[#E8E8E3] dark:border-[#2C2C2C] shadow-sm transition-all duration-300"
     >
       {sections.map((section, idx) => {
         const isActive = activeSection === section.id;
@@ -112,16 +112,16 @@ export default function SideDots() {
         );
       })}
 
-      {/* Unified gliding floating label pill */}
+      {/* Only pin the label when the gutter can fit it beside the content. */}
       <div
         aria-hidden="true"
         style={{
           transform: `translate3d(${mounted ? 0 : -10}px, ${pillY ?? 0}px, 0) translateY(-50%) scale(${mounted ? 1 : 0.92})`,
-          opacity: mounted && pillY !== null ? 1 : 0,
+          opacity: mounted && pillY !== null ? undefined : 0,
           transition:
             'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease-out, border-color 250ms ease',
         }}
-        className={`absolute left-[calc(100%+10px)] top-0 inline-flex items-center text-[10px] sm:text-xs font-semibold tracking-wide text-[#111111] dark:text-white pointer-events-none whitespace-nowrap z-40 bg-white/95 dark:bg-[#181818]/95 px-2.5 py-1 rounded-full border shadow-md backdrop-blur-md will-change-transform ${
+        className={`absolute left-[calc(100%+10px)] top-0 inline-flex items-center text-[10px] sm:text-xs font-semibold tracking-wide text-[#111111] dark:text-white pointer-events-none whitespace-nowrap z-40 bg-white/95 dark:bg-[#181818]/95 px-2.5 py-1 rounded-full border shadow-md backdrop-blur-md will-change-transform ${hoveredId ? 'opacity-100' : 'opacity-0 min-[1600px]:opacity-100'} ${
           isTargetActive
             ? 'border-[#111111]/25 dark:border-white/25'
             : 'border-[#E8E8E3] dark:border-[#2C2C2C]'

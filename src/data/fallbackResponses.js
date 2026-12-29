@@ -1,4 +1,5 @@
 import { portfolioData } from './portfolioData.js';
+import { skillGroups } from './skills.js';
 import { joinNames, projectListMarkdown, projectNames, projectNavLinks, projectShortName } from './projectSummary.js';
 
 export function buildNavLinks(replyText) {
@@ -89,7 +90,7 @@ function formatProjectDetail(project) {
 
 export function getGroundedFallbackResponse(prompt) {
   const p = (prompt || '').toLowerCase().trim();
-  const { personal, about, experience = [], projects, skills, certifications } = portfolioData;
+  const { personal, about, experience = [], projects, certifications } = portfolioData;
   const latestExp = experience[0];
 
   // Identity
@@ -146,15 +147,10 @@ export function getGroundedFallbackResponse(prompt) {
 
   // Skills & technologies
   if (/\b(technology|technologies|skill|skills|language|languages|tool|tools|stack|know|tech)\b/.test(p)) {
-    const langList = skills.programmingLanguages.map((s) => s.name).join(', ');
-    const toolList = skills.developerTools.map((t) => `- **${t.name}**: ${t.usedIn}`).join('\n');
     return [
-      `${personal.name} works across backend, web, desktop, and browser extension development:`,
+      `Here’s ${personal.name}’s tech stack by category.`,
       '',
-      `**Languages & Frameworks**: ${langList}`,
-      '',
-      '**Developer Tools**:',
-      toolList,
+      ...skillGroups.map(group => `- **${group.title}**: ${group.items.join(', ')}`),
     ].join('\n');
   }
 
