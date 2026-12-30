@@ -52,27 +52,30 @@ export default function SideDots() {
   }, []);
 
   const navigate = (id) => document.getElementById(id)?.scrollIntoView();
+  const activeIndex = sections.findIndex(section => section.id === activeSection);
+  const { icon: CurrentIcon, label: currentLabel } = sections[activeIndex];
 
   if (compact) {
-    const current = sections.find(section => section.id === activeSection);
-    const CurrentIcon = current.icon;
     return (
       <nav aria-label="Section navigation" className="fixed left-3.5 top-3.5 z-40">
         <button
           type="button"
           aria-label="Sections"
-          title={`Sections ? ${current.label}`}
+          title={`Sections • ${currentLabel}`}
           popovertarget="section-menu"
           className="section-switcher flex h-11 items-center gap-1.5 rounded-full px-2 min-[360px]:gap-2 min-[360px]:px-3 border border-portfolio-border bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
         >
-          <CurrentIcon size={16} aria-hidden="true" />
-          <span aria-hidden="true" className="flex items-center gap-[2px]">
+          <CurrentIcon key={activeSection} size={16} aria-hidden="true" className="section-icon" />
+          <span aria-hidden="true" className="relative flex h-3 items-center gap-[2px]">
             {sections.map(({ id }) => (
-              <span
-                key={id}
-                className={`w-[3px] rounded-full bg-current motion-safe:transition-all ${id === activeSection ? 'h-3' : 'h-[3px] opacity-35'}`}
-              />
+              <span key={id} className="size-[3px] rounded-full bg-current opacity-35" />
             ))}
+            <span
+              className="section-indicator absolute inset-y-0 left-0 w-[3px]"
+              style={{ transform: `translateX(${activeIndex * 5}px)` }}
+            >
+              <span key={activeSection} className="section-drop block size-full rounded-full bg-current" />
+            </span>
           </span>
           <ChevronDown size={12} aria-hidden="true" className="motion-safe:transition-transform" />
         </button>
@@ -112,7 +115,7 @@ export default function SideDots() {
           onClick={() => navigate(id)}
           aria-label={`Scroll to ${label}`}
           aria-current={activeSection === id ? 'location' : undefined}
-          className="relative grid w-11 h-[clamp(44px,5vh,52px)] place-items-center focus-visible:outline-offset-[-3px]"
+          className="relative grid w-11 h-[var(--section-step)] place-items-center focus-visible:outline-offset-[-3px]"
         >
           <span className="section-marker">
             <Icon size={15} aria-hidden="true" />
@@ -124,6 +127,16 @@ export default function SideDots() {
           </span>
         </button>
       ))}
+      <span
+        aria-hidden="true"
+        className="section-indicator pointer-events-none absolute inset-x-0 top-0 grid h-[var(--section-step)] place-items-center"
+        style={{ transform: `translateY(${activeIndex * 100}%)` }}
+      >
+        <span key={activeSection} className="relative grid size-6 place-items-center text-white dark:text-portfolio-primary">
+          <span className="section-drop absolute inset-0 rounded-full bg-portfolio-primary dark:bg-white" />
+          <CurrentIcon size={15} className="section-icon relative" />
+        </span>
+      </span>
     </nav>
   );
 }

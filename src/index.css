@@ -80,6 +80,15 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   @apply max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10;
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .project-grid > :nth-child(even) { --reveal-delay: 90ms; }
+}
+
+@media (min-width: 1024px) {
+  .project-grid > :nth-child(3n + 2) { --reveal-delay: 90ms; }
+  .project-grid > :nth-child(3n) { --reveal-delay: 180ms; }
+}
+
 .btn-primary {
   @apply inline-flex items-center justify-center px-5 sm:px-6 py-2.5 bg-[#111111] text-white text-sm font-medium rounded-full transition-all duration-200 hover:bg-[#2A2A2A] active:scale-[0.98] shadow-sm dark:bg-[#EDEDED] dark:text-[#111111] dark:hover:bg-white;
 }
@@ -160,6 +169,7 @@ html.dark .resume-loader {
 }
 
 .section-nav {
+  --section-step: clamp(44px, 5vh, 52px);
   left: clamp(2px, calc(50vw - 658px), 24px);
 }
 
@@ -184,15 +194,15 @@ html.dark .resume-loader {
   transform: scale(.6);
 }
 
-.section-nav button:is(:hover, :focus-visible, [aria-current]) .section-marker {
+.section-nav button:is(:hover, :focus-visible) .section-marker {
   @apply w-6 h-6 bg-neutral-200 dark:bg-neutral-700;
 }
 
 .section-nav button[aria-current] .section-marker {
-  @apply bg-portfolio-primary text-white dark:bg-white dark:text-portfolio-primary;
+  opacity: 0;
 }
 
-.section-nav button:is(:hover, :focus-visible, [aria-current]) svg {
+.section-nav button:is(:hover, :focus-visible) svg {
   opacity: 1;
   transform: scale(1);
 }
@@ -227,10 +237,41 @@ html.dark .resume-loader {
   }
 }
 
+.section-indicator {
+  transition: transform 560ms cubic-bezier(.36, 0, .18, 1.06);
+}
+
+/* Stretch along the rail during travel, then compress briefly on arrival. */
+.section-drop {
+  --stretch: scale(.82, 1.75);
+  --settle: scale(1.1, .88);
+  animation: section-flow 560ms ease-in-out;
+}
+
+.section-switcher .section-drop {
+  --stretch: scale(2.25, .72);
+  --settle: scale(.85, 1.1);
+}
+
+@keyframes section-flow {
+  0%, 100% { transform: scale(1); }
+  32% { transform: var(--stretch); }
+  73% { transform: var(--settle); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .section-icon {
+    animation: section-icon-in 240ms ease-out;
+  }
+
   .section-marker, .section-marker svg, .section-label {
     transition: all 180ms ease-out;
   }
+}
+
+@keyframes section-icon-in {
+  from { opacity: .25; transform: scale(.65); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (min-width: 1640px) {
@@ -275,7 +316,11 @@ html.dark .resume-loader {
 html.chat-open, .chat-open body {
   overflow: hidden;
   overscroll-behavior: none;
+  scroll-behavior: auto;
 }
+
+html.chat-open { background-color: #fff; }
+html.dark.chat-open { background-color: #141414; }
 
 .chat-open body {
   position: fixed;
@@ -295,7 +340,21 @@ html.chat-open, .chat-open body {
 .chat-mobile::backdrop { background: rgb(0 0 0 / 35%); }
 .chat-mobile .chat-resize { display: none; }
 .chat-mobile input { font-size: 16px; }
+
+/* The visible viewport already ends at the software keyboard. */
+.chat-mobile:has(.chat-composer input:focus) {
+  padding-bottom: 0;
+}
+
+.chat-mobile:has(.chat-composer input:focus) .chat-panel {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.chat-mobile:not(.chat-compact) .chat-composer:focus-within { padding-block: 8px; }
 .chat-compact .chat-header, .chat-compact .chat-composer { padding-block: 3px; }
+.chat-compact .chat-messages { padding-block: 4px; }
 .chat-compact input { padding-block: 5px; }
 
 .profile-action {

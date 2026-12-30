@@ -74,18 +74,28 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
   useLayoutEffect(() => {
     if (!isOpen) return;
     const dialog = dialogRef.current;
-    const mobile = window.matchMedia('(max-width: 639px), (pointer: coarse) and (max-height: 600px)');
+    const mobile = window.matchMedia('(max-width: 639px), (pointer: coarse)');
     const viewport = window.visualViewport;
     let unlock;
+    let frame;
+    let settleTimer;
 
     const fitViewport = () => {
       const list = conversationRef.current;
       const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 8;
       const height = viewport?.height ?? window.innerHeight;
-      dialog.style.top = `${viewport?.offsetTop ?? 0}px`;
+      dialog.style.top = `${Math.max(0, viewport?.offsetTop ?? 0)}px`;
       dialog.style.height = `${height}px`;
       dialog.classList.toggle('chat-compact', height < 340);
       if (atBottom && list.dataset.hasMessages) list.scrollTop = list.scrollHeight;
+    };
+
+    // Safari can finish panning the page after its keyboard resize event.
+    const queueFit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fitViewport);
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(fitViewport, 350);
     };
 
     const updateMode = () => {
@@ -106,13 +116,18 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
       document.documentElement.classList.add('chat-open');
       dialog.showModal();
       fitViewport();
-      viewport?.addEventListener('resize', fitViewport);
-      viewport?.addEventListener('scroll', fitViewport);
-      window.addEventListener('resize', fitViewport);
+      const controller = new AbortController();
+      const { signal } = controller;
+      viewport?.addEventListener('resize', queueFit, { signal });
+      viewport?.addEventListener('scroll', queueFit, { signal });
+      window.addEventListener('resize', queueFit, { signal });
+      window.addEventListener('scroll', queueFit, { signal });
+      dialog.addEventListener('focusin', queueFit, { signal });
+      dialog.addEventListener('focusout', queueFit, { signal });
       unlock = () => {
-        viewport?.removeEventListener('resize', fitViewport);
-        viewport?.removeEventListener('scroll', fitViewport);
-        window.removeEventListener('resize', fitViewport);
+        controller.abort();
+        cancelAnimationFrame(frame);
+        clearTimeout(settleTimer);
         document.documentElement.classList.remove('chat-open');
         document.body.style.removeProperty('--chat-scroll');
         window.scrollTo({ top: y, behavior: 'instant' });
@@ -228,7 +243,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
         '--chat-height': `${dimensions.height}px`,
       }}
     >
-      <div className="relative h-full animate-scaleUp">
+      <div className="relative h-full max-w-[750px] mx-auto animate-scaleUp">
         <div
           onMouseDown={(e) => {
             e.preventDefault();
@@ -254,7 +269,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
           </span>
         </div>
 
-        <div className="w-full h-full bg-white dark:bg-[#141414] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E8E8E3] dark:border-[#282828] overflow-hidden flex flex-col justify-between">
+        <div className="chat-panel w-full h-full bg-white dark:bg-[#141414] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E8E8E3] dark:border-[#282828] overflow-hidden flex flex-col justify-between">
           <div className="chat-header shrink-0 px-4 sm:px-5 py-3 sm:py-4 border-b border-[#F0F0EB] dark:border-[#222222] flex items-center justify-between bg-white dark:bg-[#141414] relative">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <RobotAvatar className="w-7 h-7 sm:w-8 sm:h-8" hasOnlineDot={true} />
@@ -307,7 +322,7 @@ export default function AIAssistant({ isOpen, onClose, bottomOffset = 24 }) {
         <div
           ref={conversationRef}
           data-has-messages={messages.length || undefined}
-          className="min-h-0 overscroll-contain [overflow-wrap:anywhere] flex-1 px-3.5 sm:px-5 py-3 sm:py-4 overflow-y-auto bg-white dark:bg-[#141414] space-y-3 sm:space-y-3.5"
+          className="chat-messages min-h-0 overscroll-contain [overflow-wrap:anywhere] flex-1 px-3.5 sm:px-5 py-3 sm:py-4 overflow-y-auto bg-white dark:bg-[#141414] space-y-3 sm:space-y-3.5"
         >
           <div className="p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1C1C1C] border border-transparent space-y-1.5">
             <p className="text-xs text-[#333333] dark:text-[#EDEDED] leading-relaxed font-semibold">
