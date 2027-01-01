@@ -163,14 +163,17 @@ html.dark .resume-loader {
   0%, 100% { transform: scaleY(0.35); }
   50% { transform: scaleY(1); }
 }
-/* Leave room for the rail when the page has no natural side margins. */
-@media (min-width: 768px) and (min-height: 380px) and (max-width: 1320px) {
-  main .section-container { padding-inline: 3.5rem; }
+/* Keep a little clearance between the floating rail and the page content. */
+@media (min-width: 768px) and (min-height: 380px) and (max-width: 1344px) {
+  main .section-container {
+    padding-left: clamp(40px, 712px - 50vw, 72px);
+    padding-right: clamp(40px, 696px - 50vw, 56px);
+  }
 }
 
 .section-nav {
-  --section-step: clamp(44px, 5vh, 52px);
-  left: clamp(2px, calc(50vw - 658px), 24px);
+  --section-step: clamp(44px, 5vh, 48px);
+  left: clamp(10px, 50vw - 662px, 30px);
 }
 
 .section-menu {
@@ -181,60 +184,47 @@ html.dark .resume-loader {
 
 .section-nav::before {
   content: "";
-  @apply absolute inset-y-0 inset-x-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-white/90 dark:bg-[#181818]/90 shadow-sm backdrop-blur-md;
+  @apply absolute -inset-[3px] rounded-full border border-portfolio-border bg-white/95 backdrop-blur-md dark:border-[#2C2C2C] dark:bg-[#181818]/95;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 6%), 0 1px 3px rgb(0 0 0 / 4%);
 }
 
 .section-marker {
-  @apply grid place-items-center rounded-full w-2 h-2 bg-neutral-400 dark:bg-neutral-500;
-}
-
-.section-marker svg {
-  position: absolute;
-  opacity: 0;
-  transform: scale(.6);
-}
-
-.section-nav button:is(:hover, :focus-visible) .section-marker {
-  @apply w-6 h-6 bg-neutral-200 dark:bg-neutral-700;
+  @apply text-neutral-500 dark:text-neutral-400;
+  transform: scale(.92);
 }
 
 .section-nav button[aria-current] .section-marker {
   opacity: 0;
 }
 
-.section-nav button:is(:hover, :focus-visible) svg {
-  opacity: 1;
-  transform: scale(1);
-}
-
-@media (hover: none) {
-  .section-nav button:not([aria-current]) .section-marker {
-    @apply size-6 bg-transparent text-neutral-600 dark:text-neutral-400;
-  }
-
-  .section-nav .section-marker svg {
-    opacity: 1;
-    transform: none;
-  }
-}
-
+/* Reveal each label from the same 36px circle as the moving icon. */
 .section-label {
-  @apply absolute left-full flex h-full items-center pl-1 whitespace-nowrap invisible opacity-0;
-  transform: translateX(-5px);
+  @apply invisible absolute left-1 flex h-9 items-center whitespace-nowrap rounded-full pl-10 pr-4 text-xs font-semibold opacity-0;
+  @apply bg-neutral-100 text-portfolio-primary dark:bg-neutral-800 dark:text-white;
+  clip-path: inset(0 calc(100% - 36px) 0 0 round 18px);
+}
+
+.section-nav button[aria-current] .section-label {
+  @apply bg-portfolio-primary text-white dark:bg-white dark:text-portfolio-primary;
 }
 
 .section-nav button:focus-visible .section-label {
   visibility: visible;
   opacity: 1;
-  transform: translateX(0);
+  clip-path: inset(0 round 18px);
 }
 
 @media (hover: hover) {
   .section-nav button:hover .section-label {
     visibility: visible;
     opacity: 1;
-    transform: translateX(0);
+    clip-path: inset(0 round 18px);
   }
+}
+
+.section-nav button:is(:hover, :focus-visible) .section-marker {
+  @apply text-portfolio-primary dark:text-white;
+  transform: scale(1);
 }
 
 .section-indicator {
@@ -264,7 +254,7 @@ html.dark .resume-loader {
     animation: section-icon-in 240ms ease-out;
   }
 
-  .section-marker, .section-marker svg, .section-label {
+  .section-marker, .section-label {
     transition: all 180ms ease-out;
   }
 }
@@ -272,14 +262,6 @@ html.dark .resume-loader {
 @keyframes section-icon-in {
   from { opacity: .25; transform: scale(.65); }
   to { opacity: 1; transform: scale(1); }
-}
-
-@media (min-width: 1640px) {
-  .section-nav:not(:hover, :focus-within) button[aria-current] .section-label {
-    visibility: visible;
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
 
 .loader-fade-in { animation: loader-fade-in 0.25s ease-out both; }

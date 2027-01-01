@@ -115,16 +115,10 @@ export default function SideDots() {
           onClick={() => navigate(id)}
           aria-label={`Scroll to ${label}`}
           aria-current={activeSection === id ? 'location' : undefined}
-          className="relative grid w-11 h-[var(--section-step)] place-items-center focus-visible:outline-offset-[-3px]"
+          className="relative grid w-11 h-[var(--section-step)] place-items-center rounded-full focus-visible:outline-offset-[-2px]"
         >
-          <span className="section-marker">
-            <Icon size={15} aria-hidden="true" />
-          </span>
-          <span aria-hidden="true" className="section-label">
-            <span className="rounded-full bg-portfolio-primary dark:bg-white text-white dark:text-portfolio-primary px-3 py-1.5 text-xs font-semibold shadow-md">
-              {label}
-            </span>
-          </span>
+          <span aria-hidden="true" className="section-label">{label}</span>
+          <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="section-marker relative" />
         </button>
       ))}
       <span
@@ -132,9 +126,9 @@ export default function SideDots() {
         className="section-indicator pointer-events-none absolute inset-x-0 top-0 grid h-[var(--section-step)] place-items-center"
         style={{ transform: `translateY(${activeIndex * 100}%)` }}
       >
-        <span key={activeSection} className="relative grid size-6 place-items-center text-white dark:text-portfolio-primary">
+        <span key={activeSection} className="relative grid size-9 place-items-center text-white dark:text-portfolio-primary">
           <span className="section-drop absolute inset-0 rounded-full bg-portfolio-primary dark:bg-white" />
-          <CurrentIcon size={15} className="section-icon relative" />
+          <CurrentIcon size={18} className="section-icon relative" />
         </span>
       </span>
     </nav>
